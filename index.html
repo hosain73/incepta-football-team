@@ -24,7 +24,7 @@
         header { text-align: center; margin-bottom: 15px; }
         header h1 { font-size: 2rem; color: var(--gold-bright); text-transform: uppercase; letter-spacing: 1px; }
 
-        .nav-bar { display: flex; gap: 10px; margin-bottom: 15px; }
+        .nav-bar { display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap; justify-content: center; }
         .nav-btn {
             background: #243b55; color: #fff; border: 1px solid var(--gold);
             padding: 8px 18px; border-radius: 20px; font-weight: bold; cursor: pointer; transition: 0.3s;
@@ -46,6 +46,7 @@
 
         .main-container { display: flex; flex-wrap: wrap; gap: 20px; max-width: 1200px; width: 100%; justify-content: center; }
 
+        /* FIELD VIEW STYLES */
         .pitch-container {
             flex: 1 1 480px; max-width: 550px; height: 650px;
             background: radial-gradient(circle, #1e5933, #11381e);
@@ -83,13 +84,38 @@
         
         .bench-card {
             background: #1f2d42; padding: 8px 12px; border-radius: 8px; display: flex;
-            align-items: center; justify-content: space-between; cursor: pointer; border-left: 4px solid var(--accent-blue);
+            align-items: center; justify-content: space-between; border-left: 4px solid var(--accent-blue);
         }
         .coach-card {
             background: #2a1f3d; padding: 8px 12px; border-radius: 8px; display: flex;
-            align-items: center; justify-content: space-between; cursor: pointer; border-left: 4px solid var(--coach-purple);
+            align-items: center; justify-content: space-between; border-left: 4px solid var(--coach-purple);
         }
 
+        /* FULL PLAYER LIST VIEW STYLES */
+        .player-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 15px; width: 100%; max-width: 1100px;
+        }
+        .player-full-card {
+            background: var(--card-bg); border: 1px solid rgba(243, 156, 18, 0.3);
+            border-radius: 12px; padding: 15px; display: flex; gap: 15px; align-items: center; position: relative;
+        }
+        .player-badge {
+            width: 50px; height: 50px; background: linear-gradient(135deg, var(--gold), #d35400);
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            font-family: 'Teko', sans-serif; font-size: 1.5rem; font-weight: bold; color: #fff; flex-shrink: 0;
+        }
+        .player-details-text { flex-grow: 1; font-size: 0.88rem; }
+        .player-details-text h4 { color: var(--gold-bright); font-size: 1.1rem; }
+        .player-actions { display: flex; flex-direction: column; gap: 5px; }
+
+        .action-icon-btn {
+            background: rgba(255,255,255,0.1); border: none; cursor: pointer;
+            font-size: 0.9rem; padding: 5px 8px; border-radius: 5px; transition: 0.2s;
+        }
+        .action-icon-btn:hover { background: rgba(255,255,255,0.25); }
+
+        /* ADMIN FORM STYLES */
         .admin-form-group { display: flex; flex-direction: column; gap: 8px; }
         .admin-form-group label { font-size: 0.85rem; color: var(--gold); margin-bottom: -4px; }
         .admin-form-group input, .admin-form-group select {
@@ -101,6 +127,7 @@
             border-radius: 6px; font-weight: bold; cursor: pointer; margin-top: 5px;
         }
 
+        /* MODAL STYLES */
         .modal-overlay {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(4px);
@@ -112,8 +139,6 @@
             border-radius: 15px; width: 340px; padding: 20px; text-align: center; position: relative; max-height: 90vh; overflow-y: auto;
         }
         .close-btn { position: absolute; top: 10px; right: 15px; font-size: 1.5rem; cursor: pointer; color: #aaa; }
-        .avatar { width: 95px; height: 95px; border-radius: 50%; border: 2px solid var(--gold); margin: 0 auto 10px; overflow: hidden; background: #000; }
-        .avatar img { width: 100%; height: 100%; object-fit: cover; }
         
         .info-box {
             background: rgba(0, 0, 0, 0.3); border-radius: 8px; padding: 10px; margin: 10px 0; text-align: left; font-size: 0.85rem;
@@ -128,12 +153,14 @@
         <h1>🎮 ইনসেপ্টা ফুটবল টিম ম্যানেজার</h1>
     </header>
 
+    <!-- Navigation Buttons -->
     <div class="nav-bar">
         <button class="nav-btn active" id="viewPitchBtn" onclick="switchTab('pitch')">⚽ মাঠ, বেঞ্চ ও কোচ</button>
+        <button class="nav-btn" id="viewListBtn" onclick="switchTab('list')">📋 সম্পূর্ণ প্লেয়ার লিস্ট</button>
         <button class="nav-btn admin-btn" id="viewAdminBtn" onclick="switchTab('admin')">⚙️ এডমিন প্যানেল</button>
     </div>
 
-    <!-- MAIN VIEW -->
+    <!-- TAB 1: PITCH & BENCH VIEW -->
     <div class="main-container" id="pitchTab">
         <div class="controls" style="width:100%; justify-content: center;">
             <label>ফরমেশন:</label>
@@ -160,7 +187,14 @@
         </div>
     </div>
 
-    <!-- ADMIN VIEW -->
+    <!-- TAB 2: FULL PLAYER LIST VIEW -->
+    <div class="main-container" id="listTab" style="display: none;">
+        <div class="player-grid" id="fullPlayerGrid">
+            <!-- Dynamic Player Cards will be inserted here -->
+        </div>
+    </div>
+
+    <!-- TAB 3: ADMIN PANEL VIEW -->
     <div class="main-container" id="adminTab" style="display: none;">
         <div class="squad-panel" style="max-width: 500px; height: auto;">
             <div class="panel-title">➕ নতুন প্লেয়ার / কোচিং স্টাফ যোগ করুন</div>
@@ -198,10 +232,10 @@
         </div>
     </div>
 
-    <!-- Modal -->
+    <!-- MODAL 1: PLAYER DETAILS -->
     <div class="modal-overlay" id="modal" onclick="closeModal(event)">
         <div class="modal-card" onclick="event.stopPropagation()">
-            <span class="close-btn" onclick="closeModalDirect()">&times;</span>
+            <span class="close-btn" onclick="closeModalDirect('modal')">&times;</span>
             <h3 id="mName">নাম</h3>
             <p id="mPos" style="color:var(--accent-blue); font-size: 0.85rem;">পজিশন / রোল</p>
             <div class="info-box">
@@ -209,15 +243,66 @@
                 <div>🏠 ঠিকানা: <span id="mAddress">-</span></div>
                 <div>🎂 বয়স: <span id="mAge">-</span> বছর</div>
             </div>
+            <div style="display:flex; justify-content: center; gap: 10px; margin-top: 10px;">
+                <button class="nav-btn" id="mEditBtn" style="padding: 5px 15px;">✏️ Edit</button>
+                <button class="admin-btn-submit" id="mDeleteBtn" style="padding: 5px 15px; margin:0;">❌ Delete</button>
+            </div>
         </div>
     </div>
 
-    <!-- Firebase SDK (অনলাইন ডাটাবেজের সংযোগ) -->
+    <!-- MODAL 2: EDIT PERSON -->
+    <div class="modal-overlay" id="editModal" onclick="closeModal(event)">
+        <div class="modal-card" onclick="event.stopPropagation()">
+            <span class="close-btn" onclick="closeModalDirect('editModal')">&times;</span>
+            <h3 style="color:var(--gold); margin-bottom:15px;">তথ্য সম্পাদনা (Edit)</h3>
+            
+            <form class="admin-form-group" id="editForm" onsubmit="saveEditPerson(event)">
+                <input type="hidden" id="editId">
+                <input type="hidden" id="editCategory">
+
+                <label>নাম:</label>
+                <input type="text" id="eName" required>
+                
+                <label>বয়স:</label>
+                <input type="number" id="eAge" required>
+                
+                <label>মোবাইল:</label>
+                <input type="tel" id="ePhone" required>
+                
+                <label>ঠিকানা:</label>
+                <input type="text" id="eAddress" required>
+
+                <div id="ePlayerFields" class="admin-form-group">
+                    <label>জার্সি নম্বর:</label>
+                    <input type="number" id="eJersey">
+                    <label>পজিশন:</label>
+                    <select id="ePos">
+                        <option value="GK">GK (গোলকিপার)</option>
+                        <option value="DF">DF (ডিফেন্ডার)</option>
+                        <option value="MF">MF (মিডফিল্ডার)</option>
+                        <option value="FW">FW (ফরওয়ার্ড)</option>
+                    </select>
+                </div>
+
+                <div id="eStaffFields" class="admin-form-group" style="display: none;">
+                    <label>রোল:</label>
+                    <select id="eRole">
+                        <option value="হেড কোচ">👔 হেড কোচ</option>
+                        <option value="অ্যাসিস্ট্যান্ট কোচ">📋 অ্যাসিস্ট্যান্ট কোচ</option>
+                        <option value="টিম ফিজিও">🏥 টিম ফিজিও</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="admin-btn-submit" style="background:var(--gold); color:#000;">আপডেট করুন</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 
     <script>
-        // 🔥 তোর রিয়েলটাইম ডাটাবেজের ইউআরএল লিংকটি এখানে বসানো হয়েছে
         const firebaseConfig = {
             databaseURL: "https://incepta-football-team-default-rtdb.firebaseio.com"
         };
@@ -233,17 +318,25 @@
 
         let currentFormation = "433";
 
+        // Tab Switcher Function
         function switchTab(tab) {
+            document.getElementById('pitchTab').style.display = 'none';
+            document.getElementById('listTab').style.display = 'none';
+            document.getElementById('adminTab').style.display = 'none';
+
+            document.getElementById('viewPitchBtn').classList.remove('active');
+            document.getElementById('viewListBtn').classList.remove('active');
+            document.getElementById('viewAdminBtn').classList.remove('active');
+
             if(tab === 'pitch') {
                 document.getElementById('pitchTab').style.display = 'flex';
-                document.getElementById('adminTab').style.display = 'none';
                 document.getElementById('viewPitchBtn').classList.add('active');
-                document.getElementById('viewAdminBtn').classList.remove('active');
-            } else {
-                document.getElementById('pitchTab').style.display = 'none';
+            } else if(tab === 'list') {
+                document.getElementById('listTab').style.display = 'flex';
+                document.getElementById('viewListBtn').classList.add('active');
+            } else if(tab === 'admin') {
                 document.getElementById('adminTab').style.display = 'flex';
                 document.getElementById('viewAdminBtn').classList.add('active');
-                document.getElementById('viewPitchBtn').classList.remove('active');
             }
         }
 
@@ -279,25 +372,37 @@
                 db.ref('coaches').push(newPerson);
             }
 
-            alert("ডাটাবেজে সেভ হয়েছে!");
+            alert("অনলাইনে সফলভাবে সেভ করা হয়েছে!");
             document.getElementById('personForm').reset();
             toggleCategoryFields();
         }
 
-        // ডাটাবেজ থেকে ডাটা লাইভ আপডেট
+        // Realtime Data Listener
         db.ref('players').on('value', (snapshot) => {
             const data = snapshot.val();
-            const players = data ? Object.values(data) : [];
+            const players = [];
+            if(data) {
+                Object.keys(data).forEach(key => {
+                    players.push({ id: key, ...data[key] });
+                });
+            }
             renderField(players.slice(0, 11));
             renderBench(players.slice(11));
+            renderFullPlayerList(players);
         });
 
         db.ref('coaches').on('value', (snapshot) => {
             const data = snapshot.val();
-            const coaches = data ? Object.values(data) : [];
+            const coaches = [];
+            if(data) {
+                Object.keys(data).forEach(key => {
+                    coaches.push({ id: key, ...data[key] });
+                });
+            }
             renderCoaches(coaches);
         });
 
+        // Render Pitch
         function renderField(starting11) {
             const pitch = document.getElementById('pitch');
             document.querySelectorAll('.player-node').forEach(n => n.remove());
@@ -316,27 +421,74 @@
             });
         }
 
+        // Render Bench
         function renderBench(benchPlayers) {
             const benchList = document.getElementById('benchList');
             benchList.innerHTML = '';
             benchPlayers.forEach((player) => {
                 const card = document.createElement('div');
                 card.className = 'bench-card';
-                card.innerHTML = `<div><b>#${player.jersey} ${player.name}</b> (${player.pos})</div>`;
-                card.onclick = () => showModal(player);
+                card.innerHTML = `
+                    <div style="cursor:pointer;" onclick='showModal(${JSON.stringify(player)})'>
+                        <b>#${player.jersey} ${player.name}</b> (${player.pos})
+                    </div>
+                    <div class="player-actions">
+                        <button class="action-icon-btn" onclick='openEditModal(${JSON.stringify(player)})'>✏️</button>
+                        <button class="action-icon-btn" onclick="deletePerson('${player.id}', 'player')">❌</button>
+                    </div>
+                `;
                 benchList.appendChild(card);
             });
         }
 
+        // Render Coaching Staff
         function renderCoaches(coaches) {
             const coachList = document.getElementById('coachList');
             coachList.innerHTML = '';
             coaches.forEach((coach) => {
                 const card = document.createElement('div');
                 card.className = 'coach-card';
-                card.innerHTML = `<div><b>${coach.name}</b></div><span style="color:var(--gold-bright); font-size:0.85rem;">${coach.role}</span>`;
-                card.onclick = () => showModal(coach);
+                card.innerHTML = `
+                    <div style="cursor:pointer;" onclick='showModal(${JSON.stringify(coach)})'>
+                        <b>${coach.name}</b> <br>
+                        <span style="color:var(--gold-bright); font-size:0.85rem;">${coach.role}</span>
+                    </div>
+                    <div class="player-actions">
+                        <button class="action-icon-btn" onclick='openEditModal(${JSON.stringify(coach)})'>✏️</button>
+                        <button class="action-icon-btn" onclick="deletePerson('${coach.id}', 'coach')">❌</button>
+                    </div>
+                `;
                 coachList.appendChild(card);
+            });
+        }
+
+        // Render Full Player Grid List
+        function renderFullPlayerList(players) {
+            const grid = document.getElementById('fullPlayerGrid');
+            grid.innerHTML = '';
+            
+            if(players.length === 0) {
+                grid.innerHTML = '<p style="text-align:center; width:100%; color:#aaa;">কোন প্লেয়ারের ডাটা পাওয়া যায়নি। এডমিন প্যানেল থেকে যোগ করুন।</p>';
+                return;
+            }
+
+            players.forEach(player => {
+                const card = document.createElement('div');
+                card.className = 'player-full-card';
+                card.innerHTML = `
+                    <div class="player-badge">#${player.jersey || '00'}</div>
+                    <div class="player-details-text">
+                        <h4>${player.name}</h4>
+                        <div style="color: var(--accent-blue);">পজিশন: ${player.pos || 'N/A'} | বয়স: ${player.age || '-'} বছর</div>
+                        <div>📞 ${player.phone || '-'}</div>
+                        <div>🏠 ${player.address || '-'}</div>
+                    </div>
+                    <div class="player-actions">
+                        <button class="action-icon-btn" title="সম্পাদনা করুন" onclick='openEditModal(${JSON.stringify(player)})'>✏️</button>
+                        <button class="action-icon-btn" title="ডিলিট করুন" onclick="deletePerson('${player.id}', 'player')">❌</button>
+                    </div>
+                `;
+                grid.appendChild(card);
             });
         }
 
@@ -344,21 +496,95 @@
             currentFormation = document.getElementById('formationSelect').value;
             db.ref('players').once('value', (snapshot) => {
                 const data = snapshot.val();
-                if(data) renderField(Object.values(data).slice(0, 11));
+                if(data) {
+                    const players = Object.keys(data).map(key => ({ id: key, ...data[key] }));
+                    renderField(players.slice(0, 11));
+                }
             });
         }
 
+        // Details Modal
         function showModal(person) {
             document.getElementById('mName').innerText = person.name;
             document.getElementById('mPos').innerText = person.pos ? "পজিশন: " + person.pos : "রোল: " + person.role;
             document.getElementById('mPhone').innerText = person.phone;
             document.getElementById('mAddress').innerText = person.address;
             document.getElementById('mAge').innerText = person.age;
+
+            const editBtn = document.getElementById('mEditBtn');
+            const deleteBtn = document.getElementById('mDeleteBtn');
+
+            editBtn.onclick = () => { closeModalDirect('modal'); openEditModal(person); };
+            deleteBtn.onclick = () => { closeModalDirect('modal'); deletePerson(person.id, person.category || (person.pos ? 'player' : 'coach')); };
+
             document.getElementById('modal').classList.add('active');
         }
 
-        function closeModal(e) { if(e.target.id === 'modal') closeModalDirect(); }
-        function closeModalDirect() { document.getElementById('modal').classList.remove('active'); }
+        // Edit Modal Open
+        function openEditModal(person) {
+            const category = person.category || (person.pos ? 'player' : 'coach');
+            
+            document.getElementById('editId').value = person.id;
+            document.getElementById('editCategory').value = category;
+            document.getElementById('eName').value = person.name;
+            document.getElementById('eAge').value = person.age;
+            document.getElementById('ePhone').value = person.phone;
+            document.getElementById('eAddress').value = person.address;
+
+            if(category === 'player') {
+                document.getElementById('ePlayerFields').style.display = 'flex';
+                document.getElementById('eStaffFields').style.display = 'none';
+                document.getElementById('eJersey').value = person.jersey || '';
+                document.getElementById('ePos').value = person.pos || 'GK';
+            } else {
+                document.getElementById('ePlayerFields').style.display = 'none';
+                document.getElementById('eStaffFields').style.display = 'flex';
+                document.getElementById('eRole').value = person.role || 'হেড কোচ';
+            }
+
+            document.getElementById('editModal').classList.add('active');
+        }
+
+        // Save Edited Data
+        function saveEditPerson(e) {
+            e.preventDefault();
+            const id = document.getElementById('editId').value;
+            const category = document.getElementById('editCategory').value;
+
+            const updatedData = {
+                name: document.getElementById('eName').value,
+                age: document.getElementById('eAge').value,
+                phone: document.getElementById('ePhone').value,
+                address: document.getElementById('eAddress').value,
+                category: category
+            };
+
+            if(category === 'player') {
+                updatedData.jersey = document.getElementById('eJersey').value || '00';
+                updatedData.pos = document.getElementById('ePos').value;
+                updatedData.isGk = document.getElementById('ePos').value === 'GK';
+                db.ref('players/' + id).update(updatedData);
+            } else {
+                updatedData.role = document.getElementById('eRole').value;
+                db.ref('coaches/' + id).update(updatedData);
+            }
+
+            alert("তথ্য সফলভাবে আপডেট হয়েছে!");
+            closeModalDirect('editModal');
+        }
+
+        // Delete from Firebase
+        function deletePerson(id, category) {
+            if(confirm("আপনি কি নিশ্চিত যে এই রেকর্ডটি মুছে ফেলতে চান?")) {
+                const path = category === 'player' ? 'players/' : 'coaches/';
+                db.ref(path + id).remove()
+                    .then(() => alert("সাফল্যের সাথে মুছে ফেলা হয়েছে!"))
+                    .catch((err) => alert("মুছতে সমস্যা হয়েছে: " + err.message));
+            }
+        }
+
+        function closeModal(e) { if(e.target.classList.contains('modal-overlay')) e.target.classList.remove('active'); }
+        function closeModalDirect(modalId) { document.getElementById(modalId).classList.remove('active'); }
     </script>
 </body>
 </html>
