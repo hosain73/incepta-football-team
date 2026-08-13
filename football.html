@@ -96,9 +96,6 @@
             background: #111b29; border: 1px solid #334e68; color: #fff;
             padding: 8px; border-radius: 6px; outline: none;
         }
-        .admin-form-group input[type="file"] {
-            border: 1px dashed var(--gold); cursor: pointer; padding: 6px;
-        }
         .admin-btn-submit {
             background: var(--admin-red); color: #fff; border: none; padding: 10px;
             border-radius: 6px; font-weight: bold; cursor: pointer; margin-top: 5px;
@@ -123,15 +120,12 @@
         }
         .info-box div { margin-bottom: 5px; color: #ddd; }
         .info-box span { color: var(--gold-bright); font-weight: bold; }
-
-        .goal-log-list { text-align: left; background: rgba(0,0,0,0.3); padding: 8px; border-radius: 8px; margin-top: 10px; max-height: 100px; overflow-y: auto; font-size: 0.85rem; }
-        .goal-item { border-bottom: 1px solid #334e68; padding: 3px 0; color: #ddd; }
     </style>
 </head>
 <body>
 
     <header>
-        <h1>🎮 ফুটবল টিম ও কোচিং ম্যানেজার</h1>
+        <h1>🎮 ইনসেপ্টা ফুটবল টিম ম্যানেজার</h1>
     </header>
 
     <div class="nav-bar">
@@ -139,7 +133,7 @@
         <button class="nav-btn admin-btn" id="viewAdminBtn" onclick="switchTab('admin')">⚙️ এডমিন প্যানেল</button>
     </div>
 
-    <!-- MAIN VIEW: Pitch, Squad & Coaching Staff -->
+    <!-- MAIN VIEW -->
     <div class="main-container" id="pitchTab">
         <div class="controls" style="width:100%; justify-content: center;">
             <label>ফরমেশন:</label>
@@ -166,7 +160,7 @@
         </div>
     </div>
 
-    <!-- ADMIN VIEW: Add Player / Staff & Goal Record -->
+    <!-- ADMIN VIEW -->
     <div class="main-container" id="adminTab" style="display: none;">
         <div class="squad-panel" style="max-width: 500px; height: auto;">
             <div class="panel-title">➕ নতুন প্লেয়ার / কোচিং স্টাফ যোগ করুন</div>
@@ -179,98 +173,63 @@
                 <input type="text" id="pName" placeholder="নাম" required>
                 <input type="number" id="pAge" placeholder="বয়স" required>
                 <input type="tel" id="pPhone" placeholder="মোবাইল নম্বর" required>
-                <input type="text" id="pAddress" placeholder="ঠিকানা / এড্রেস" required>
+                <input type="text" id="pAddress" placeholder="ঠিকানা" required>
                 
-                <!-- Player Specific Fields -->
                 <div id="playerFields" class="admin-form-group">
                     <input type="number" id="pJersey" placeholder="জার্সি নম্বর">
                     <select id="pPos">
                         <option value="GK">GK (গোলকিপার)</option>
                         <option value="DF">DF (ডিফেন্ডার)</option>
                         <option value="MF">MF (মিডফিল্ডার)</option>
-                        <option value="FW">FW (ফরওয়ার্ড/স্ট্রাইকার)</option>
+                        <option value="FW">FW (ফরওয়ার্ড)</option>
                     </select>
                 </div>
 
-                <!-- Staff Specific Fields -->
                 <div id="staffFields" class="admin-form-group" style="display: none;">
                     <select id="pRole">
-                        <option value="হেড কোচ">👔 হেড কোচ (Head Coach)</option>
-                        <option value="অ্যাসিস্ট্যান্ট কোচ">📋 অ্যাসিস্ট্যান্ট কোচ (Assistant Coach)</option>
-                        <option value="গোলকিপিং কোচ">🧤 গোলকিপিং কোচ (GK Coach)</option>
-                        <option value="ফিটনেস কোচ">🏋️‍♂️ ফিটনেস কোচ (Fitness Coach)</option>
-                        <option value="ফিজিও / ডাকতার">🏥 টিম ফিজিও (Physio)</option>
-                        <option value="টিম ম্যানেজার">💼 টিম ম্যানেজার (Team Manager)</option>
+                        <option value="হেড কোচ">👔 হেড কোচ</option>
+                        <option value="অ্যাসিস্ট্যান্ট কোচ">📋 অ্যাসিস্ট্যান্ট কোচ</option>
+                        <option value="টিম ফিজিও">🏥 টিম ফিজিও</option>
                     </select>
                 </div>
 
-                <label for="pImgFile">📸 ছবির ফাইল সিলেক্ট করুন:</label>
-                <input type="file" id="pImgFile" accept="image/*">
-
-                <button type="submit" class="admin-btn-submit">সেভ করুন</button>
-            </form>
-
-            <div class="panel-title" style="margin-top: 15px;">⚽ প্লেয়ারের গোল রেকর্ড করুন</div>
-            <form class="admin-form-group" onsubmit="addGoalToPlayer(event)">
-                <select id="goalPlayerSelect" required></select>
-                <input type="date" id="goalDate" required>
-                <button type="submit" class="admin-btn-submit" style="background: var(--gold); color: #000;">গোল সেভ করুন (অপরিবর্তনযোগ্য)</button>
+                <button type="submit" class="admin-btn-submit">অনলাইনে ডাটা সেভ করুন</button>
             </form>
         </div>
     </div>
 
-    <!-- Modal Popup for Details -->
+    <!-- Modal -->
     <div class="modal-overlay" id="modal" onclick="closeModal(event)">
         <div class="modal-card" onclick="event.stopPropagation()">
             <span class="close-btn" onclick="closeModalDirect()">&times;</span>
-            <div class="avatar"><img id="mImg" src=""></div>
             <h3 id="mName">নাম</h3>
             <p id="mPos" style="color:var(--accent-blue); font-size: 0.85rem;">পজিশন / রোল</p>
-            
             <div class="info-box">
                 <div>📞 মোবাইল: <span id="mPhone">-</span></div>
                 <div>🏠 ঠিকানা: <span id="mAddress">-</span></div>
                 <div>🎂 বয়স: <span id="mAge">-</span> বছর</div>
-                <div id="mGoalCountRow">⚽ মোট গোল: <span id="mTotalGoals">0</span> টি</div>
-            </div>
-
-            <div id="mGoalHistorySection">
-                <p style="font-size: 0.85rem; font-weight: bold; text-align: left;">📅 গোল হিস্ট্রি (তারিখ সহ):</p>
-                <div class="goal-log-list" id="mGoalLogs"></div>
             </div>
         </div>
     </div>
 
+    <!-- Firebase SDK (অনলাইন ডাটাবেজের সংযোগ) -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
     <script>
+        // 🔥 তোর রিয়েলটাইম ডাটাবেজের ইউআরএল লিংকটি এখানে বসানো হয়েছে
+        const firebaseConfig = {
+            databaseURL: "https://incepta-football-team-default-rtdb.firebaseio.com"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
         const formations = {
             "433": [{top:88,left:50},{top:73,left:15},{top:76,left:38},{top:76,left:62},{top:73,left:85},{top:52,left:50},{top:48,left:28},{top:48,left:72},{top:22,left:18},{top:16,left:50},{top:22,left:82}],
             "442": [{top:88,left:50},{top:73,left:15},{top:76,left:38},{top:76,left:62},{top:73,left:85},{top:48,left:15},{top:52,left:38},{top:52,left:62},{top:48,left:85},{top:20,left:38},{top:20,left:62}],
             "352": [{top:88,left:50},{top:76,left:25},{top:78,left:50},{top:76,left:75},{top:48,left:12},{top:52,left:32},{top:55,left:50},{top:52,left:68},{top:48,left:88},{top:20,left:38},{top:20,left:62}]
         };
-
-        const defaultAvatar = "https://images.unsplash.com/photo-1508098682722-e99c43a406b2?w=150";
-
-        let coachingStaff = [
-            { id: 101, name: "হাভিয়ের কাবরেরা", role: "হেড কোচ", age: 40, phone: "01700000000", address: "স্পেন / ঢাকা", img: defaultAvatar }
-        ];
-
-        let starting11 = [
-            { id: 1, name: "জিকো", jersey: "১", pos: "GK", isGk: true, age: 26, phone: "01711000000", address: "ঢাকা", img: defaultAvatar, goalLogs: [] },
-            { id: 2, name: "সাদ", jersey: "২", pos: "RB", age: 25, phone: "01811000000", address: "সিলেট", img: defaultAvatar, goalLogs: [{date: "2026-03-12"}] },
-            { id: 4, name: "তপু (C)", jersey: "৪", pos: "CB", age: 29, phone: "01911000000", address: "চট্টগ্রাম", img: defaultAvatar, goalLogs: [] },
-            { id: 5, name: "তারেক", jersey: "৫", pos: "CB", age: 23, phone: "01511000000", address: "রাজশাহী", img: defaultAvatar, goalLogs: [] },
-            { id: 3, name: "বিশ্বনাথ", jersey: "৩", pos: "LB", age: 24, phone: "01611000000", address: "ময়মনসিংহ", img: defaultAvatar, goalLogs: [] },
-            { id: 6, name: "জামাল", jersey: "৬", pos: "DM", age: 34, phone: "01722000000", address: "বরিশাল", img: defaultAvatar, goalLogs: [] },
-            { id: 8, name: "সোহেল", jersey: "৮", pos: "CM", age: 28, phone: "01822000000", address: "কুমিল্লা", img: defaultAvatar, goalLogs: [] },
-            { id: 10, name: "হৃদয়", jersey: "১০", pos: "AM", age: 21, phone: "01922000000", address: "বগুড়া", img: defaultAvatar, goalLogs: [] },
-            { id: 7, name: "রাকিব", jersey: "৭", pos: "RW", age: 24, phone: "01522000000", address: "খুলনা", img: defaultAvatar, goalLogs: [{date: "2026-05-10"}] },
-            { id: 9, name: "ফাহিম", jersey: "৯", pos: "ST", age: 22, phone: "01622000000", address: "রংপুর", img: defaultAvatar, goalLogs: [{date: "2026-07-20"}] },
-            { id: 11, name: "জনি", jersey: "১১", pos: "LW", age: 20, phone: "01733000000", address: "নোয়াখালী", img: defaultAvatar, goalLogs: [] }
-        ];
-
-        let benchPlayers = [
-            { id: 12, name: "মিতুল (GK)", jersey: "১২", pos: "GK", isGk: true, age: 24, phone: "01833000000", address: "দিনাজপুর", img: defaultAvatar, goalLogs: [] }
-        ];
 
         let currentFormation = "433";
 
@@ -285,7 +244,6 @@
                 document.getElementById('adminTab').style.display = 'flex';
                 document.getElementById('viewAdminBtn').classList.add('active');
                 document.getElementById('viewPitchBtn').classList.remove('active');
-                populateGoalPlayerDropdown();
             }
         }
 
@@ -300,165 +258,107 @@
             }
         }
 
-        function renderField() {
+        function addNewPerson(e) {
+            e.preventDefault();
+            const category = document.getElementById('pCategory').value;
+            const newPerson = {
+                name: document.getElementById('pName').value,
+                age: document.getElementById('pAge').value,
+                phone: document.getElementById('pPhone').value,
+                address: document.getElementById('pAddress').value,
+                category: category
+            };
+
+            if(category === 'player') {
+                newPerson.jersey = document.getElementById('pJersey').value || '00';
+                newPerson.pos = document.getElementById('pPos').value;
+                newPerson.isGk = document.getElementById('pPos').value === 'GK';
+                db.ref('players').push(newPerson);
+            } else {
+                newPerson.role = document.getElementById('pRole').value;
+                db.ref('coaches').push(newPerson);
+            }
+
+            alert("ডাটাবেজে সেভ হয়েছে!");
+            document.getElementById('personForm').reset();
+            toggleCategoryFields();
+        }
+
+        // ডাটাবেজ থেকে ডাটা লাইভ আপডেট
+        db.ref('players').on('value', (snapshot) => {
+            const data = snapshot.val();
+            const players = data ? Object.values(data) : [];
+            renderField(players.slice(0, 11));
+            renderBench(players.slice(11));
+        });
+
+        db.ref('coaches').on('value', (snapshot) => {
+            const data = snapshot.val();
+            const coaches = data ? Object.values(data) : [];
+            renderCoaches(coaches);
+        });
+
+        function renderField(starting11) {
             const pitch = document.getElementById('pitch');
             document.querySelectorAll('.player-node').forEach(n => n.remove());
             const coords = formations[currentFormation];
 
             starting11.forEach((player, index) => {
-                const node = document.createElement('div');
-                node.className = `player-node ${player.isGk ? 'gk' : ''}`;
-                node.style.top = coords[index].top + '%';
-                node.style.left = coords[index].left + '%';
-                node.innerHTML = `<div class="jersey">${player.jersey}</div><div class="name-tag">${player.name} (${player.goalLogs.length}⚽)</div>`;
-                node.onclick = () => showModal(player, 'player');
-                pitch.appendChild(node);
+                if(index < 11) {
+                    const node = document.createElement('div');
+                    node.className = `player-node ${player.isGk ? 'gk' : ''}`;
+                    node.style.top = coords[index].top + '%';
+                    node.style.left = coords[index].left + '%';
+                    node.innerHTML = `<div class="jersey">${player.jersey}</div><div class="name-tag">${player.name}</div>`;
+                    node.onclick = () => showModal(player);
+                    pitch.appendChild(node);
+                }
             });
         }
 
-        function renderBenchAndCoaches() {
-            // Render Bench Players
+        function renderBench(benchPlayers) {
             const benchList = document.getElementById('benchList');
             benchList.innerHTML = '';
             benchPlayers.forEach((player) => {
                 const card = document.createElement('div');
                 card.className = 'bench-card';
-                card.innerHTML = `<div><b>#${player.jersey} ${player.name}</b> (${player.pos})</div><span>${player.goalLogs.length} ⚽</span>`;
-                card.onclick = () => showModal(player, 'player');
+                card.innerHTML = `<div><b>#${player.jersey} ${player.name}</b> (${player.pos})</div>`;
+                card.onclick = () => showModal(player);
                 benchList.appendChild(card);
             });
+        }
 
-            // Render Coaching Staff
+        function renderCoaches(coaches) {
             const coachList = document.getElementById('coachList');
             coachList.innerHTML = '';
-            if(coachingStaff.length === 0) {
-                coachList.innerHTML = '<div style="color:#aaa; font-size:0.85rem;">কোনো কোচ যুক্ত করা হয়নি</div>';
-            } else {
-                coachingStaff.forEach((coach) => {
-                    const card = document.createElement('div');
-                    card.className = 'coach-card';
-                    card.innerHTML = `<div><b>${coach.name}</b></div><span style="color:var(--gold-bright); font-size:0.85rem;">${coach.role}</span>`;
-                    card.onclick = () => showModal(coach, 'coach');
-                    coachList.appendChild(card);
-                });
-            }
+            coaches.forEach((coach) => {
+                const card = document.createElement('div');
+                card.className = 'coach-card';
+                card.innerHTML = `<div><b>${coach.name}</b></div><span style="color:var(--gold-bright); font-size:0.85rem;">${coach.role}</span>`;
+                card.onclick = () => showModal(coach);
+                coachList.appendChild(card);
+            });
         }
 
         function changeFormation() {
             currentFormation = document.getElementById('formationSelect').value;
-            renderField();
-        }
-
-        function addNewPerson(e) {
-            e.preventDefault();
-            const category = document.getElementById('pCategory').value;
-            const fileInput = document.getElementById('pImgFile');
-            const file = fileInput.files[0];
-
-            const createPersonObj = (imgData) => {
-                if(category === 'player') {
-                    const newP = {
-                        id: Date.now(),
-                        name: document.getElementById('pName').value,
-                        jersey: document.getElementById('pJersey').value || '00',
-                        age: document.getElementById('pAge').value,
-                        phone: document.getElementById('pPhone').value,
-                        address: document.getElementById('pAddress').value,
-                        pos: document.getElementById('pPos').value,
-                        isGk: document.getElementById('pPos').value === 'GK',
-                        img: imgData || defaultAvatar,
-                        goalLogs: []
-                    };
-                    benchPlayers.push(newP);
-                    alert(`${newP.name} প্লেয়ার হিসেবে বেঞ্চে যোগ হয়েছেন!`);
-                } else {
-                    const newC = {
-                        id: Date.now(),
-                        name: document.getElementById('pName').value,
-                        role: document.getElementById('pRole').value,
-                        age: document.getElementById('pAge').value,
-                        phone: document.getElementById('pPhone').value,
-                        address: document.getElementById('pAddress').value,
-                        img: imgData || defaultAvatar
-                    };
-                    coachingStaff.push(newC);
-                    alert(`${newC.name} (${newC.role}) সফলভাবে যোগ হয়েছেন!`);
-                }
-                
-                document.getElementById('personForm').reset();
-                toggleCategoryFields();
-                renderBenchAndCoaches();
-                populateGoalPlayerDropdown();
-            };
-
-            if (file) {
-                const reader = new FileReader();
-                reader.onload = function(evt) { createPersonObj(evt.target.result); };
-                reader.readAsDataURL(file);
-            } else {
-                createPersonObj(null);
-            }
-        }
-
-        function populateGoalPlayerDropdown() {
-            const select = document.getElementById('goalPlayerSelect');
-            select.innerHTML = '<option value="">-- প্লেয়ার সিলেক্ট করুন --</option>';
-            [...starting11, ...benchPlayers].forEach(p => {
-                select.innerHTML += `<option value="${p.id}">${p.name} (#${p.jersey})</option>`;
+            db.ref('players').once('value', (snapshot) => {
+                const data = snapshot.val();
+                if(data) renderField(Object.values(data).slice(0, 11));
             });
         }
 
-        function addGoalToPlayer(e) {
-            e.preventDefault();
-            const pId = parseInt(document.getElementById('goalPlayerSelect').value);
-            const gDate = document.getElementById('goalDate').value;
-
-            let player = [...starting11, ...benchPlayers].find(p => p.id === pId);
-            if(player) {
-                player.goalLogs.push(Object.freeze({ date: gDate }));
-                alert(`গোল সফলভাবে সেভ হয়েছে! (${gDate})`);
-                renderField();
-                renderBenchAndCoaches();
-                e.target.reset();
-            }
-        }
-
-        function showModal(person, type) {
-            document.getElementById('mName').innerText = person.name + (type === 'player' ? ` (#${person.jersey})` : '');
-            document.getElementById('mPos').innerText = type === 'player' ? "পজিশন: " + person.pos : "রোল: " + person.role;
-            document.getElementById('mImg').src = person.img;
-            
-            document.getElementById('mPhone').innerText = person.phone || 'দেওয়া নেই';
-            document.getElementById('mAddress').innerText = person.address || 'দেওয়া নেই';
-            document.getElementById('mAge').innerText = person.age || '-';
-
-            if(type === 'player') {
-                document.getElementById('mGoalCountRow').style.display = 'block';
-                document.getElementById('mGoalHistorySection').style.display = 'block';
-                document.getElementById('mTotalGoals').innerText = person.goalLogs.length;
-
-                const logContainer = document.getElementById('mGoalLogs');
-                logContainer.innerHTML = '';
-                if(playerHasNoGoals = person.goalLogs.length === 0) {
-                    logContainer.innerHTML = '<div style="color:#aaa;">কোনো গোলের রেকর্ড নেই</div>';
-                } else {
-                    person.goalLogs.forEach((log, i) => {
-                        logContainer.innerHTML += `<div class="goal-item">⚽ গোল #${i+1} — <b>তারিখ:</b> ${log.date}</div>`;
-                    });
-                }
-            } else {
-                document.getElementById('mGoalCountRow').style.display = 'none';
-                document.getElementById('mGoalHistorySection').style.display = 'none';
-            }
-
+        function showModal(person) {
+            document.getElementById('mName').innerText = person.name;
+            document.getElementById('mPos').innerText = person.pos ? "পজিশন: " + person.pos : "রোল: " + person.role;
+            document.getElementById('mPhone').innerText = person.phone;
+            document.getElementById('mAddress').innerText = person.address;
+            document.getElementById('mAge').innerText = person.age;
             document.getElementById('modal').classList.add('active');
         }
 
         function closeModal(e) { if(e.target.id === 'modal') closeModalDirect(); }
         function closeModalDirect() { document.getElementById('modal').classList.remove('active'); }
-
-        renderField();
-        renderBenchAndCoaches();
     </script>
 </body>
 </html>
