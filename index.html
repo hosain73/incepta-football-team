@@ -52,6 +52,7 @@
             background: radial-gradient(circle, #1e5933, #11381e);
             border: 3px solid #fff; border-radius: 15px; position: relative;
             box-shadow: 0 10px 30px rgba(0,0,0,0.8); overflow: hidden;
+            perspective: 1000px;
         }
         .pitch-line { position: absolute; border: 2px solid var(--pitch-line); pointer-events: none; }
         .half-line { width: 100%; top: 50%; border-top: 2px solid var(--pitch-line); }
@@ -59,23 +60,36 @@
         .penalty-top { width: 200px; height: 90px; top: 0; left: 50%; transform: translateX(-50%); }
         .penalty-bottom { width: 200px; height: 90px; bottom: 0; left: 50%; transform: translateX(-50%); }
 
+        /* 3D FLIP CARD FOR PLAYERS ON FIELD */
         .player-node {
             position: absolute; transform: translate(-50%, -50%);
-            display: flex; flex-direction: column; align-items: center;
-            cursor: pointer; transition: top 0.5s ease, left 0.5s ease; z-index: 5;
+            width: 65px; height: 85px; cursor: pointer; transition: top 0.5s ease, left 0.5s ease; z-index: 5;
+            perspective: 600px;
         }
-        .avatar-node {
-            width: 45px; height: 45px; border-radius: 50%; border: 2px solid var(--gold);
-            object-fit: cover; background: #243b55;
+        .flip-card-inner {
+            position: relative; width: 100%; height: 100%; text-align: center;
+            transition: transform 0.6s; transform-style: preserve-3d;
+        }
+        .player-node:hover .flip-card-inner { transform: rotateY(180deg); }
+        .flip-card-front, .flip-card-back {
+            position: absolute; width: 100%; height: 100%; backface-visibility: hidden;
+            border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            background: rgba(10, 14, 23, 0.85); border: 1px solid var(--gold); padding: 2px;
+        }
+        .flip-card-back {
+            transform: rotateY(180deg); background: var(--card-bg); color: var(--gold-bright); font-size: 0.65rem;
+        }
+        .avatar-media {
+            width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--gold); object-fit: cover; background: #243b55;
         }
         .jersey-badge {
-            position: absolute; bottom: 15px; right: -5px; width: 20px; height: 20px;
-            background: var(--admin-red); color: #fff; border-radius: 50%; font-size: 0.7rem;
+            position: absolute; top: -5px; right: -5px; width: 18px; height: 18px;
+            background: var(--admin-red); color: #fff; border-radius: 50%; font-size: 0.65rem;
             display: flex; align-items: center; justify-content: center; font-weight: bold;
         }
         .name-tag {
             background: rgba(10, 14, 23, 0.9); border: 1px solid var(--gold);
-            padding: 1px 6px; border-radius: 10px; font-size: 0.75rem; margin-top: 3px; white-space: nowrap;
+            padding: 1px 4px; border-radius: 8px; font-size: 0.65rem; margin-top: 2px; white-space: nowrap; max-width: 60px; overflow: hidden; text-overflow: ellipsis;
         }
 
         .squad-panel {
@@ -148,7 +162,7 @@
         }
         .close-btn { position: absolute; top: 10px; right: 15px; font-size: 1.5rem; cursor: pointer; color: #aaa; }
         
-        .modal-photo { width: 80px; height: 80px; border-radius: 50%; border: 3px solid var(--gold); object-fit: cover; margin-bottom: 10px; }
+        .modal-photo { width: 90px; height: 90px; border-radius: 50%; border: 3px solid var(--gold); object-fit: cover; margin-bottom: 10px; }
         .info-box { background: rgba(0, 0, 0, 0.3); border-radius: 8px; padding: 10px; margin: 10px 0; text-align: left; font-size: 0.85rem; }
         .info-box div { margin-bottom: 5px; color: #ddd; }
         .info-box span { color: var(--gold-bright); font-weight: bold; }
@@ -203,7 +217,7 @@
     <div class="main-container" id="addTab" style="display: none;">
         <div class="squad-panel" style="max-width: 500px; height: auto;">
             <div class="panel-title">📝 আপনার তথ্য জমা দিন</div>
-            <p style="font-size:0.85rem; color:#aaa; margin-bottom:10px;">এখানে যেকোনো নতুন প্লেয়ার বা কোচ তাদের নিজস্ব নাম, ছবি ও তথ্য যোগ করতে পারবেন।</p>
+            <p style="font-size:0.85rem; color:#aaa; margin-bottom:10px;">এখানে যেকোনো নতুন প্লেয়ার বা কোচ তাদের নিজস্ব নাম, ছবি/ভিডিও ও তথ্য যোগ করতে পারবেন।</p>
             
             <form class="admin-form-group" id="publicPersonForm" onsubmit="addNewPersonPublic(event)">
                 <select id="pCategory" onchange="toggleCategoryFields()">
@@ -216,8 +230,18 @@
                 <input type="tel" id="pPhone" placeholder="মোবাইল নম্বর" required>
                 <input type="text" id="pAddress" placeholder="ঠিকানা" required>
                 
-                <label>নিজের ছবি দিন:</label>
-                <input type="file" id="pPhoto" accept="image/*">
+                <label>মিডিয়া টাইপ সিলেক্ট করুন:</label>
+                <select id="pMediaType" onchange="toggleMediaInput('p')">
+                    <option value="photoFile">📷 ছবি আপলোড করুন</option>
+                    <option value="mediaUrl">🎥 ভিডিও / ছবি URL লিংক দিন</option>
+                </select>
+
+                <div id="pPhotoFileContainer">
+                    <input type="file" id="pPhoto" accept="image/*,video/*">
+                </div>
+                <div id="pMediaUrlContainer" style="display: none;">
+                    <input type="url" id="pMediaUrl" placeholder="https://example.com/video.mp4">
+                </div>
 
                 <div id="playerFields" class="admin-form-group">
                     <input type="number" id="pJersey" placeholder="পছন্দের জার্সি নম্বর">
@@ -261,7 +285,9 @@
     <div class="modal-overlay" id="modal" onclick="closeModal(event)">
         <div class="modal-card" onclick="event.stopPropagation()">
             <span class="close-btn" onclick="closeModalDirect('modal')">&times;</span>
-            <img id="mPhoto" class="modal-photo" src="" alt="Photo">
+            <div id="mMediaContainer">
+                <img id="mPhoto" class="modal-photo" src="" alt="Photo">
+            </div>
             <h3 id="mName">নাম</h3>
             <p id="mPos" style="color:var(--accent-blue); font-size: 0.85rem;">পজিশন / রোল</p>
             <div class="info-box">
@@ -271,10 +297,28 @@
                 <div>🏠 ঠিকানা: <span id="mAddress">-</span></div>
                 <div>🎂 বয়স: <span id="mAge">-</span> বছর</div>
             </div>
-            <div style="display:flex; justify-content: center; gap: 10px; margin-top: 10px;">
-                <button class="nav-btn" id="mEditBtn" style="padding: 5px 15px;">✏️ Edit</button>
-                <button class="admin-btn-submit" id="mDeleteBtn" style="padding: 5px 15px; margin:0; background:var(--admin-red);">❌ Delete</button>
+            <div style="display:flex; justify-content: center; gap: 8px; margin-top: 10px; flex-wrap:wrap;">
+                <button class="nav-btn" id="mSwapBtn" style="padding: 5px 12px; background:var(--accent-blue); color:#000;">🔄 চেঞ্জ (Swap)</button>
+                <button class="nav-btn" id="mEditBtn" style="padding: 5px 12px;">✏️ Edit</button>
+                <button class="admin-btn-submit" id="mDeleteBtn" style="padding: 5px 12px; margin:0; background:var(--admin-red);">❌ Delete</button>
             </div>
+        </div>
+    </div>
+
+    <!-- SWAP/CHANGE PLAYER MODAL -->
+    <div class="modal-overlay" id="swapModal" onclick="closeModal(event)">
+        <div class="modal-card" onclick="event.stopPropagation()">
+            <span class="close-btn" onclick="closeModalDirect('swapModal')">&times;</span>
+            <h3 style="color:var(--gold); margin-bottom:15px;">🔄 প্লেয়ার অদল-বদল (Swap)</h3>
+            <p style="font-size:0.85rem; color:#aaa; margin-bottom:10px;" id="swapSourceText">প্লেয়ার নির্বাচন করুন</p>
+            
+            <form class="admin-form-group" onsubmit="executePlayerSwap(event)">
+                <input type="hidden" id="swapSourceId">
+                <label>কার সাথে চেঞ্জ করতে চান?</label>
+                <select id="swapTargetSelect" required></select>
+
+                <button type="submit" class="admin-btn-submit" style="background:var(--accent-blue); color:#000; margin-top:10px;">প্লেয়ার চেঞ্জ নিশ্চিত করুন</button>
+            </form>
         </div>
     </div>
 
@@ -301,8 +345,18 @@
                 <label>ঠিকানা:</label>
                 <input type="text" id="eAddress" required>
 
-                <label>নতুন ছবি (পরিবর্তন করতে চাইলে):</label>
-                <input type="file" id="ePhoto" accept="image/*">
+                <label>মিডিয়া টাইপ:</label>
+                <select id="eMediaType" onchange="toggleMediaInput('e')">
+                    <option value="photoFile">📷 ছবি/ভিডিও আপলোড করুন</option>
+                    <option value="mediaUrl">🎥 ভিডিও / ছবি URL লিংক দিন</option>
+                </select>
+
+                <div id="ePhotoFileContainer">
+                    <input type="file" id="ePhoto" accept="image/*,video/*">
+                </div>
+                <div id="eMediaUrlContainer" style="display: none;">
+                    <input type="url" id="eMediaUrl" placeholder="https://example.com/video.mp4">
+                </div>
 
                 <div id="ePlayerFields" class="admin-form-group">
                     <label>জার্সি নম্বর:</label>
@@ -404,6 +458,26 @@
             }
         }
 
+        function toggleMediaInput(prefix) {
+            const type = document.getElementById(prefix + 'MediaType').value;
+            if(type === 'photoFile') {
+                document.getElementById(prefix + 'PhotoFileContainer').style.display = 'block';
+                document.getElementById(prefix + 'MediaUrlContainer').style.display = 'none';
+            } else {
+                document.getElementById(prefix + 'PhotoFileContainer').style.display = 'none';
+                document.getElementById(prefix + 'MediaUrlContainer').style.display = 'block';
+            }
+        }
+
+        function renderMediaHTML(url, className = "avatar-media") {
+            if (!url) return `<img src="${defaultAvatar}" class="${className}">`;
+            const isVideo = url.endsWith('.mp4') || url.endsWith('.webm') || url.startsWith('data:video');
+            if (isVideo) {
+                return `<video src="${url}" class="${className}" autoplay loop muted playsinline></video>`;
+            }
+            return `<img src="${url}" class="${className}">`;
+        }
+
         function switchTab(tab) {
             document.getElementById('pitchTab').style.display = 'none';
             document.getElementById('listTab').style.display = 'none';
@@ -467,15 +541,22 @@
         async function addNewPersonPublic(e) {
             e.preventDefault();
             const category = document.getElementById('pCategory').value;
-            const photoFile = document.getElementById('pPhoto').files[0];
-            const photoBase64 = await getBase64(photoFile);
+            const mediaType = document.getElementById('pMediaType').value;
+            
+            let photoUrl = defaultAvatar;
+            if(mediaType === 'photoFile') {
+                const photoFile = document.getElementById('pPhoto').files[0];
+                if(photoFile) photoUrl = await getBase64(photoFile);
+            } else {
+                photoUrl = document.getElementById('pMediaUrl').value || defaultAvatar;
+            }
 
             const newPerson = {
                 name: document.getElementById('pName').value,
                 age: document.getElementById('pAge').value,
                 phone: document.getElementById('pPhone').value,
                 address: document.getElementById('pAddress').value,
-                photo: photoBase64 || defaultAvatar,
+                photo: photoUrl,
                 category: category,
                 createdAt: Date.now()
             };
@@ -526,31 +607,20 @@
             renderCoaches(coaches);
         });
 
-        // Smart Pitch Allocation by Matching Positions Strict First
         function getSmartPitchLayout(playersList) {
             const layoutSlots = formations[currentFormation];
             const starting11 = new Array(layoutSlots.length).fill(null);
             
-            // Group players by position
-            const grouped = {
-                GK: [],
-                DF: [],
-                MF: [],
-                FW: []
-            };
+            const grouped = { GK: [], DF: [], MF: [], FW: [] };
 
             playersList.forEach(p => {
                 const pos = p.pos || 'MF';
-                if(grouped[pos]) {
-                    grouped[pos].push(p);
-                } else {
-                    grouped['MF'].push(p);
-                }
+                if(grouped[pos]) grouped[pos].push(p);
+                else grouped['MF'].push(p);
             });
 
             const bench = [];
 
-            // Match exact position to formation slots
             layoutSlots.forEach((slot, idx) => {
                 const targetPos = slot.pos;
                 if (grouped[targetPos] && grouped[targetPos].length > 0) {
@@ -558,7 +628,6 @@
                 }
             });
 
-            // Remaining players go to bench
             Object.keys(grouped).forEach(pos => {
                 bench.push(...grouped[pos]);
             });
@@ -578,12 +647,20 @@
                 node.className = 'player-node';
                 node.style.top = slot.top + '%';
                 node.style.left = slot.left + '%';
+                
                 node.innerHTML = `
-                    <div style="position:relative;">
-                        <img src="${player.photo || defaultAvatar}" class="avatar-node">
-                        <div class="jersey-badge">${player.jersey || '0'}</div>
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front">
+                            ${renderMediaHTML(player.photo, "avatar-media")}
+                            <div class="jersey-badge">${player.jersey || '0'}</div>
+                            <div class="name-tag">${player.name}</div>
+                        </div>
+                        <div class="flip-card-back">
+                            <b>#${player.jersey} ${player.name}</b>
+                            <p>${player.pos || 'N/A'}</p>
+                            <p>⚽ ${player.goals || 0} | 🎯 ${player.assists || 0}</p>
+                        </div>
                     </div>
-                    <div class="name-tag">${player.name} (${player.pos || 'N/A'})</div>
                 `;
                 node.onclick = () => showModal(player);
                 pitch.appendChild(node);
@@ -602,10 +679,11 @@
                 card.className = 'bench-card';
                 card.innerHTML = `
                     <div style="cursor:pointer; display:flex; align-items:center; gap:8px;" onclick='showModal(${JSON.stringify(player)})'>
-                        <img src="${player.photo || defaultAvatar}" style="width:30px; height:30px; border-radius:50%; object-fit:cover;">
+                        ${renderMediaHTML(player.photo, "avatar-media")}
                         <div><b>#${player.jersey} ${player.name}</b> (${player.pos})</div>
                     </div>
                     <div>
+                        <button class="action-icon-btn" onclick='protectedSwapModal(${JSON.stringify(player)})'>🔄</button>
                         <button class="action-icon-btn" onclick='protectedEditModal(${JSON.stringify(player)})'>✏️</button>
                         <button class="action-icon-btn" onclick="protectedDeletePerson('${player.id}', 'player')">❌</button>
                     </div>
@@ -622,7 +700,7 @@
                 card.className = 'coach-card';
                 card.innerHTML = `
                     <div style="cursor:pointer; display:flex; align-items:center; gap:8px;" onclick='showModal(${JSON.stringify(coach)})'>
-                        <img src="${coach.photo || defaultAvatar}" style="width:30px; height:30px; border-radius:50%; object-fit:cover;">
+                        ${renderMediaHTML(coach.photo, "avatar-media")}
                         <div>
                             <b>${coach.name}</b> <br>
                             <span style="color:var(--gold-bright); font-size:0.8rem;">${coach.role}</span>
@@ -649,7 +727,7 @@
                 const card = document.createElement('div');
                 card.className = 'player-full-card';
                 card.innerHTML = `
-                    <img src="${player.photo || defaultAvatar}" class="card-photo">
+                    ${renderMediaHTML(player.photo, "card-photo")}
                     <div class="player-details-text">
                         <h4>#${player.jersey || '00'} ${player.name}</h4>
                         <div style="color: var(--accent-blue);">পজিশন: ${player.pos || 'N/A'} | বয়স: ${player.age || '-'} বছর</div>
@@ -662,6 +740,7 @@
                         <div>📞 ${player.phone || '-'}</div>
                     </div>
                     <div style="display:flex; flex-direction:column; gap:5px;">
+                        <button class="action-icon-btn" onclick='protectedSwapModal(${JSON.stringify(player)})'>🔄</button>
                         <button class="action-icon-btn" onclick='protectedEditModal(${JSON.stringify(player)})'>✏️</button>
                         <button class="action-icon-btn" onclick="protectedDeletePerson('${player.id}', 'player')">❌</button>
                     </div>
@@ -688,7 +767,7 @@
         }
 
         function showModal(person) {
-            document.getElementById('mPhoto').src = person.photo || defaultAvatar;
+            document.getElementById('mMediaContainer').innerHTML = renderMediaHTML(person.photo, "modal-photo");
             document.getElementById('mName').innerText = person.name;
             document.getElementById('mPos').innerText = person.pos ? "পজিশন: " + person.pos : "রোল: " + person.role;
             document.getElementById('mGoals').innerText = person.goals || 0;
@@ -697,10 +776,53 @@
             document.getElementById('mAddress').innerText = person.address;
             document.getElementById('mAge').innerText = person.age;
 
+            document.getElementById('mSwapBtn').onclick = () => { closeModalDirect('modal'); protectedSwapModal(person); };
             document.getElementById('mEditBtn').onclick = () => { closeModalDirect('modal'); protectedEditModal(person); };
             document.getElementById('mDeleteBtn').onclick = () => { closeModalDirect('modal'); protectedDeletePerson(person.id, person.category || (person.pos ? 'player' : 'coach')); };
 
             document.getElementById('modal').classList.add('active');
+        }
+
+        function protectedSwapModal(person) {
+            if(checkAdminAccess()) {
+                openSwapModal(person);
+            }
+        }
+
+        function openSwapModal(person) {
+            document.getElementById('swapSourceId').value = person.id;
+            document.getElementById('swapSourceText').innerText = `বর্তমান নির্বাচন: #${person.jersey || ''} ${person.name} (${person.pos || ''})`;
+
+            const targetSelect = document.getElementById('swapTargetSelect');
+            targetSelect.innerHTML = '';
+
+            globalPlayers.filter(p => p.id !== person.id).forEach(p => {
+                const opt = document.createElement('option');
+                opt.value = p.id;
+                opt.innerText = `#${p.jersey || '0'} ${p.name} (${p.pos || 'N/A'})`;
+                targetSelect.appendChild(opt);
+            });
+
+            document.getElementById('swapModal').classList.add('active');
+        }
+
+        function executePlayerSwap(e) {
+            e.preventDefault();
+            const srcId = document.getElementById('swapSourceId').value;
+            const targetId = document.getElementById('swapTargetSelect').value;
+
+            const srcPlayer = globalPlayers.find(p => p.id === srcId);
+            const targetPlayer = globalPlayers.find(p => p.id === targetId);
+
+            if (srcPlayer && targetPlayer) {
+                // Swap positions / roles in Database
+                const tempPos = srcPlayer.pos;
+                db.ref('players/' + srcId).update({ pos: targetPlayer.pos });
+                db.ref('players/' + targetId).update({ pos: tempPos }).then(() => {
+                    alert("🔄 প্লেয়ার চেঞ্জ সফল হয়েছে!");
+                    closeModalDirect('swapModal');
+                });
+            }
         }
 
         function protectedEditModal(person) {
@@ -749,11 +871,15 @@
             e.preventDefault();
             const id = document.getElementById('editId').value;
             const category = document.getElementById('editCategory').value;
-            const photoFile = document.getElementById('ePhoto').files[0];
-            
+            const mediaType = document.getElementById('eMediaType').value;
+
             let photoUrl = document.getElementById('existingPhoto').value;
-            if(photoFile) {
-                photoUrl = await getBase64(photoFile);
+            if(mediaType === 'photoFile') {
+                const photoFile = document.getElementById('ePhoto').files[0];
+                if(photoFile) photoUrl = await getBase64(photoFile);
+            } else {
+                const urlInput = document.getElementById('eMediaUrl').value;
+                if(urlInput) photoUrl = urlInput;
             }
 
             const updatedData = {
