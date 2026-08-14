@@ -3,341 +3,967 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Incepta Football Team</title>
+    <title>ফুটবল টিম ও কোচিং ম্যানেজার</title>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #0d1117; color: #fff; text-align: center; padding: 20px; }
-        h1 { margin-bottom: 20px; color: #58a6ff; }
-        
-        /* Ground Setup */
-        .ground {
-            width: 100%;
-            max-width: 600px;
-            height: 750px;
-            background: linear-gradient(to bottom, #2e7d32, #1b5e20);
-            margin: 0 auto;
-            border: 4px solid #fff;
-            border-radius: 15px;
-            position: relative;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            padding: 20px 10px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-            overflow: hidden;
+        :root {
+            --pitch-green: #154c29;
+            --pitch-line: rgba(255, 255, 255, 0.5);
+            --gold: #f39c12;
+            --gold-bright: #f1c40f;
+            --bg-dark: #0a0e17;
+            --card-bg: #141e30;
+            --accent-blue: #00d2ff;
+            --admin-red: #e74c3c;
+            --coach-purple: #9b59b6;
         }
 
-        .line-center {
-            position: absolute;
-            top: 50%;
-            left: 0;
-            width: 100%;
-            height: 2px;
-            background-color: rgba(255, 255, 255, 0.5);
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Hind Siliguri', sans-serif; user-select: none; }
+        body { background: var(--bg-dark); color: #fff; min-height: 100vh; padding: 15px; display: flex; flex-direction: column; align-items: center; }
+
+        header { text-align: center; margin-bottom: 15px; }
+        header h1 { font-size: 2rem; color: var(--gold-bright); text-transform: uppercase; letter-spacing: 1px; }
+
+        .nav-bar { display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap; justify-content: center; }
+        .nav-btn {
+            background: #243b55; color: #fff; border: 1px solid var(--gold);
+            padding: 8px 18px; border-radius: 20px; font-weight: bold; cursor: pointer; transition: 0.3s;
+        }
+        .nav-btn.active, .nav-btn:hover { background: var(--gold); color: #000; }
+        .nav-btn.admin-btn { border-color: var(--admin-red); }
+        .nav-btn.admin-btn.active { background: var(--admin-red); color: #fff; }
+
+        .controls {
+            background: var(--card-bg); padding: 10px 20px; border-radius: 30px;
+            margin-bottom: 20px; display: flex; align-items: center; gap: 15px;
+            border: 1px solid rgba(243, 156, 18, 0.4);
+        }
+        .controls label { font-weight: bold; color: var(--gold); }
+        .controls select {
+            background: #243b55; color: #fff; border: 1px solid var(--gold);
+            padding: 5px 15px; border-radius: 15px; font-weight: bold; outline: none;
         }
 
-        .circle-center {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            width: 100px;
-            height: 100px;
-            border: 2px solid rgba(255, 255, 255, 0.5);
-            border-radius: 50%;
-        }
+        .main-container { display: flex; flex-wrap: wrap; gap: 20px; max-width: 1200px; width: 100%; justify-content: center; }
 
-        /* Formation Rows */
-        .row { display: flex; justify-content: space-around; align-items: center; z-index: 2; width: 100%; }
-        
-        /* Player Card */
-        .player {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            cursor: pointer;
-            transition: transform 0.2s;
-            margin: 5px;
+        /* PITCH STYLES */
+        .pitch-container {
+            flex: 1 1 480px; max-width: 550px; height: 650px;
+            background: radial-gradient(circle, #1e5933, #11381e);
+            border: 3px solid #fff; border-radius: 15px; position: relative;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.8); overflow: hidden;
         }
-        .player:hover { transform: scale(1.1); }
+        .pitch-line { position: absolute; border: 2px solid var(--pitch-line); pointer-events: none; }
+        .half-line { width: 100%; top: 50%; border-top: 2px solid var(--pitch-line); }
+        .center-circle { width: 100px; height: 100px; border-radius: 50%; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+        .penalty-top { width: 200px; height: 90px; top: 0; left: 50%; transform: translateX(-50%); }
+        .penalty-bottom { width: 200px; height: 90px; bottom: 0; left: 50%; transform: translateX(-50%); }
 
-        .jersey {
-            width: 45px;
-            height: 45px;
-            background-color: #e63946;
-            color: #fff;
-            border-radius: 50%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-weight: bold;
-            border: 2px solid #fff;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        .player-node {
+            position: absolute; transform: translate(-50%, -50%);
+            display: flex; flex-direction: column; align-items: center;
+            cursor: grab; transition: top 0.3s ease, left 0.3s ease; z-index: 5;
         }
-
+        .player-node:active { cursor: grabbing; scale: 1.1; }
+        .avatar-node {
+            width: 45px; height: 45px; border-radius: 50%; border: 2px solid var(--gold);
+            object-fit: cover; background: #243b55; pointer-events: none;
+        }
+        .jersey-badge {
+            position: absolute; bottom: 15px; right: -5px; width: 20px; height: 20px;
+            background: var(--admin-red); color: #fff; border-radius: 50%; font-size: 0.7rem;
+            display: flex; align-items: center; justify-content: center; font-weight: bold; pointer-events: none;
+        }
         .name-tag {
-            background-color: rgba(0, 0, 0, 0.8);
-            color: #fff;
-            padding: 3px 8px;
-            border-radius: 5px;
-            font-size: 11px;
-            margin-top: 4px;
-            border: 1px solid #58a6ff;
-            white-space: nowrap;
+            background: rgba(10, 14, 23, 0.9); border: 1px solid var(--gold);
+            padding: 1px 6px; border-radius: 10px; font-size: 0.75rem; margin-top: 3px; white-space: nowrap; pointer-events: none;
         }
 
-        /* Swap Control Controls */
-        .swap-controls {
-            margin-top: 20px;
-            background: #161b22;
-            padding: 15px;
-            border-radius: 10px;
-            max-width: 600px;
-            margin-left: auto;
-            margin-right: auto;
+        .squad-panel {
+            flex: 1 1 380px; max-width: 480px; background: var(--card-bg);
+            border: 1px solid rgba(243, 156, 18, 0.3); border-radius: 15px; padding: 15px;
+            display: flex; flex-direction: column; gap: 12px; height: 650px; overflow-y: auto;
         }
-        select, button {
-            padding: 8px 12px;
-            margin: 5px;
-            border-radius: 5px;
-            border: none;
-            background: #21262d;
-            color: #fff;
-            border: 1px solid #30363d;
+        .panel-title { font-size: 1.2rem; color: var(--gold-bright); border-bottom: 2px solid var(--gold); padding-bottom: 5px; margin-top: 10px; }
+        
+        .bench-card, .coach-card {
+            background: #1f2d42; padding: 8px 12px; border-radius: 8px; display: flex;
+            align-items: center; justify-content: space-between; border-left: 4px solid var(--accent-blue);
+            cursor: grab;
         }
-        button { background: #238636; font-weight: bold; cursor: pointer; }
-        button:hover { background: #2ea043; }
+        .bench-card:active { cursor: grabbing; opacity: 0.7; }
+        .coach-card { border-left-color: var(--coach-purple); cursor: default; }
 
-        /* Big Modal Popup */
-        .modal {
-            display: none;
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.85);
-            z-index: 100;
-            justify-content: center;
-            align-items: center;
-            padding: 15px;
+        /* FULL PLAYER LIST STYLES */
+        .player-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+            gap: 15px; width: 100%; max-width: 1100px;
         }
+        .player-full-card {
+            background: var(--card-bg); border: 1px solid rgba(243, 156, 18, 0.3);
+            border-radius: 12px; padding: 15px; display: flex; gap: 12px; align-items: center;
+        }
+        .card-photo {
+            width: 65px; height: 65px; border-radius: 50%; object-fit: cover;
+            border: 2px solid var(--gold); flex-shrink: 0; background: #111b29;
+        }
+        .player-details-text { flex-grow: 1; font-size: 0.85rem; }
+        .player-details-text h4 { color: var(--gold-bright); font-size: 1.1rem; margin-bottom: 3px; }
+        
+        .stats-container { display: flex; gap: 8px; margin: 6px 0; }
+        .stat-badge {
+            padding: 3px 8px; border-radius: 6px; font-weight: bold; font-size: 0.8rem;
+            display: inline-flex; align-items: center; gap: 4px;
+        }
+        .goal-badge { background: rgba(243, 156, 18, 0.2); border: 1px solid var(--gold); color: var(--gold-bright); }
+        .assist-badge { background: rgba(46, 204, 113, 0.2); border: 1px solid #2ecc71; color: #2ecc71; }
 
-        .modal-content {
-            background: #161b22;
-            width: 100%;
-            max-width: 500px;
-            border-radius: 12px;
-            overflow: hidden;
-            border: 1px solid #30363d;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.8);
-            position: relative;
-            animation: fadeIn 0.3s ease;
+        .action-icon-btn {
+            background: rgba(255,255,255,0.1); border: none; cursor: pointer;
+            font-size: 0.9rem; padding: 5px 8px; border-radius: 5px; transition: 0.2s; color:#fff;
         }
 
-        @keyframes fadeIn {
-            from { opacity: 0; transform: scale(0.9); }
-            to { opacity: 1; transform: scale(1); }
+        /* FORM STYLES */
+        .form-group-box {
+            background: #101826; border: 1px solid #243b55; padding: 15px; border-radius: 10px; margin-bottom: 15px;
+        }
+        .admin-form-group { display: flex; flex-direction: column; gap: 8px; }
+        .admin-form-group label { font-size: 0.85rem; color: var(--gold); margin-bottom: -4px; }
+        .admin-form-group input, .admin-form-group select {
+            background: #111b29; border: 1px solid #334e68; color: #fff;
+            padding: 8px; border-radius: 6px; outline: none;
+        }
+        .admin-btn-submit {
+            background: #27ae60; color: #fff; border: none; padding: 10px;
+            border-radius: 6px; font-weight: bold; cursor: pointer; margin-top: 5px; font-size: 1rem;
         }
 
-        .modal-media {
-            width: 100%;
-            height: 250px;
-            background: #000;
-            display: flex;
-            justify-content: center;
-            align-items: center;
+        /* MODAL STYLES (LARGE PHOTO) */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(5px);
+            display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: 0.3s; z-index: 100;
         }
-        .modal-media img, .modal-media video {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+        
+        .modal-card {
+            background: linear-gradient(145deg, #0a0e17, #1f2d42); border: 2px solid var(--gold);
+            border-radius: 20px; width: 66vw; height: 66vh; max-width: 850px; min-height: 420px;
+            padding: 25px; position: relative; display: flex; gap: 20px;
+            box-shadow: 0 0 30px rgba(243, 156, 18, 0.3);
+        }
+        .close-btn { position: absolute; top: 12px; right: 20px; font-size: 1.8rem; cursor: pointer; color: #aaa; z-index: 10; }
+        .close-btn:hover { color: #fff; }
+
+        .modal-left {
+            flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            border-right: 1px solid rgba(255,255,255,0.1); padding-right: 20px;
+        }
+        
+        .modal-photo { 
+            width: 240px; 
+            height: 240px; 
+            border-radius: 50%; 
+            border: 4px solid var(--gold); 
+            object-fit: cover; 
+            box-shadow: 0 8px 25px rgba(0,0,0,0.6); 
+        }
+        
+        .modal-right { flex: 1.3; display: flex; flex-direction: column; justify-content: center; text-align: left; }
+        .modal-right h3 { font-size: 1.8rem; color: var(--gold-bright); margin-bottom: 2px; }
+        
+        .info-box { background: rgba(0, 0, 0, 0.4); border-radius: 12px; padding: 15px; margin: 15px 0; font-size: 0.95rem; border: 1px solid rgba(243, 156, 18, 0.2); }
+        .info-box div { margin-bottom: 8px; color: #ddd; }
+        .info-box span { color: var(--gold-bright); font-weight: bold; }
+
+        .edit-modal-card {
+            background: linear-gradient(145deg, #0a0e17, #1f2d42); border: 2px solid var(--gold);
+            border-radius: 15px; width: 380px; padding: 20px; text-align: center; position: relative; max-height: 90vh; overflow-y: auto;
         }
 
-        .modal-details {
-            padding: 20px;
-            text-align: left;
-        }
-
-        .modal-details h2 { color: #58a6ff; margin-bottom: 8px; }
-        .modal-details p { font-size: 14px; color: #8b949e; margin-bottom: 5px; }
-
-        .close-btn {
-            position: absolute;
-            top: 10px;
-            right: 15px;
-            color: #fff;
-            font-size: 28px;
-            font-weight: bold;
-            cursor: pointer;
-            z-index: 10;
-            background: rgba(0,0,0,0.5);
-            width: 35px;
-            height: 35px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+        @media (max-width: 768px) {
+            .modal-card { width: 90vw; height: 80vh; flex-direction: column; overflow-y: auto; }
+            .modal-left { border-right: none; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 15px; padding-right: 0; }
+            .modal-photo { width: 180px; height: 180px; }
         }
     </style>
 </head>
 <body>
 
-    <h1>Incepta Football Team</h1>
+    <header>
+        <h1>🎮 ইনসেপ্টা ফুটবল টিম ম্যানেজার</h1>
+    </header>
 
-    <!-- Football Ground -->
-    <div class="ground">
-        <div class="line-center"></div>
-        <div class="circle-center"></div>
+    <div class="nav-bar">
+        <button class="nav-btn active" id="viewPitchBtn" onclick="switchTab('pitch')">⚽ মাঠ, বেঞ্চ ও কোচ</button>
+        <button class="nav-btn" id="viewListBtn" onclick="switchTab('list')">📋 প্লেয়ার লিস্ট</button>
+        <button class="nav-btn" id="viewAddBtn" onclick="switchTab('add')">➕ তথ্য দিন (সবাই)</button>
+        <button class="nav-btn admin-btn" id="viewAdminBtn" onclick="openAdminTab()">🔒 এডমিন প্যানেল</button>
+    </div>
 
-        <!-- Attackers (FW) -->
-        <div class="row" id="row-fw">
-            <div class="player" onclick="showDetails(0)">
-                <div class="jersey">11</div>
-                <div class="name-tag">Striker 1</div>
-            </div>
-            <div class="player" onclick="showDetails(1)">
-                <div class="jersey">9</div>
-                <div class="name-tag">Striker 2</div>
-            </div>
+    <!-- PITCH VIEW -->
+    <div class="main-container" id="pitchTab">
+        <div class="controls" style="width:100%; justify-content: center;">
+            <label>ফরমেশন:</label>
+            <select id="formationSelect" onchange="changeFormation()">
+                <option value="433">4-3-3</option>
+                <option value="442">4-4-2</option>
+                <option value="352">3-5-2</option>
+            </select>
         </div>
 
-        <!-- Midfielders (MF) -->
-        <div class="row" id="row-mf">
-            <div class="player" onclick="showDetails(2)">
-                <div class="jersey">8</div>
-                <div class="name-tag">Midfielder 1</div>
-            </div>
-            <div class="player" onclick="showDetails(3)">
-                <div class="jersey">10</div>
-                <div class="name-tag">Midfielder 2</div>
-            </div>
-            <div class="player" onclick="showDetails(4)">
-                <div class="jersey">7</div>
-                <div class="name-tag">Midfielder 3</div>
-            </div>
+        <div class="pitch-container" id="pitch" ondragover="allowDrop(event)" ondrop="handleDropOnPitch(event)">
+            <div class="pitch-line half-line"></div>
+            <div class="pitch-line center-circle"></div>
+            <div class="pitch-line penalty-top"></div>
+            <div class="pitch-line penalty-bottom"></div>
         </div>
 
-        <!-- Defenders (DF) -->
-        <div class="row" id="row-df">
-            <div class="player" onclick="showDetails(5)">
-                <div class="jersey">3</div>
-                <div class="name-tag">Defender 1</div>
-            </div>
-            <div class="player" onclick="showDetails(6)">
-                <div class="jersey">4</div>
-                <div class="name-tag">Defender 2</div>
-            </div>
-            <div class="player" onclick="showDetails(7)">
-                <div class="jersey">5</div>
-                <div class="name-tag">Defender 3</div>
-            </div>
-            <div class="player" onclick="showDetails(8)">
-                <div class="jersey">2</div>
-                <div class="name-tag">Defender 4</div>
-            </div>
-        </div>
+        <div class="squad-panel" ondragover="allowDrop(event)" ondrop="handleDropOnBench(event)">
+            <div class="panel-title">📋 কোচিং স্টাফ</div>
+            <div id="coachList" style="display:flex; flex-direction:column; gap:8px;"></div>
 
-        <!-- Goalkeeper (GK) -->
-        <div class="row" id="row-gk" style="margin-bottom: 10px;">
-            <div class="player" onclick="showDetails(9)">
-                <div class="jersey" style="background:#f1c40f; color:#000;">1</div>
-                <div class="name-tag">Goalkeeper</div>
+            <div class="panel-title">🔄 সাবস্টিটিউট (টেনে বা 'বদল' বাটনে মাঠে দিন)</div>
+            <div id="benchList" style="display:flex; flex-direction:column; gap:8px;"></div>
+        </div>
+    </div>
+
+    <!-- FULL LIST VIEW -->
+    <div class="main-container" id="listTab" style="display: none;">
+        <div class="player-grid" id="fullPlayerGrid"></div>
+    </div>
+
+    <!-- PUBLIC DATA SUBMISSION TAB -->
+    <div class="main-container" id="addTab" style="display: none;">
+        <div class="squad-panel" style="max-width: 500px; height: auto;">
+            <div class="panel-title">📝 আপনার তথ্য জমা দিন</div>
+            <p style="font-size:0.85rem; color:#aaa; margin-bottom:10px;">এখানে যেকোনো নতুন প্লেয়ার বা কোচ তাদের নিজস্ব নাম, ছবি ও তথ্য যোগ করতে পারবেন।</p>
+            
+            <form class="admin-form-group" id="publicPersonForm" onsubmit="addNewPersonPublic(event)">
+                <select id="pCategory" onchange="toggleCategoryFields()">
+                    <option value="player">🏃‍♂️ প্লেয়ার (Player)</option>
+                    <option value="coach">👔 কোচিং স্টাফ (Coaching Staff)</option>
+                </select>
+
+                <input type="text" id="pName" placeholder="পূর্ণ নাম" required>
+                <input type="number" id="pAge" placeholder="বয়স" required>
+                <input type="tel" id="pPhone" placeholder="মোবাইল নম্বর" required>
+                <input type="text" id="pAddress" placeholder="ঠিকানা" required>
+                
+                <label>নিজের ছবি দিন:</label>
+                <input type="file" id="pPhoto" accept="image/*">
+
+                <div id="playerFields" class="admin-form-group">
+                    <input type="number" id="pJersey" placeholder="পছন্দের জার্সি নম্বর">
+                    <select id="pPos">
+                        <option value="GK">GK (গোলকিপার)</option>
+                        <option value="DF">DF (ডিফেন্ডার)</option>
+                        <option value="MF">MF (মিডফিল্ডার)</option>
+                        <option value="FW">FW (ফরওয়ার্ড)</option>
+                    </select>
+                </div>
+
+                <div id="staffFields" class="admin-form-group" style="display: none;">
+                    <select id="pRole">
+                        <option value="হেড কোচ">👔 হেড কোচ</option>
+                        <option value="অ্যাসিস্ট্যান্ট কোচ">📋 অ্যাসিস্ট্যান্ট কোচ</option>
+                        <option value="টিম ফিজিও">🏥 টিম ফিজিও</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="admin-btn-submit">অনলাইনে তথ্য জমা দিন</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ADMIN PANEL -->
+    <div class="main-container" id="adminTab" style="display: none;">
+        <div class="squad-panel" style="max-width: 500px; height: auto;">
+            <div class="panel-title">🔑 এডমিন কন্ট্রোল প্যানেল</div>
+            
+            <div class="form-group-box">
+                <h4 style="color:var(--gold); margin-bottom:10px;">এডমিন পাসওয়ার্ড পরিবর্তন</h4>
+                <form class="admin-form-group" onsubmit="changeAdminPassword(event)">
+                    <input type="password" id="newAdminPass" placeholder="নতুন পাসওয়ার্ড লিখুন" required>
+                    <button type="submit" class="admin-btn-submit" style="background:var(--admin-red);">পাসওয়ার্ড পরিবর্তন করুন</button>
+                </form>
             </div>
         </div>
     </div>
 
-    <!-- Swap Option -->
-    <div class="swap-controls">
-        <h3>প্লেয়ার স্থান পরিবর্তন (Swap)</h3>
-        <select id="player1"></select>
-        <select id="player2"></select>
-        <button onclick="swapPlayers()">Swap Players</button>
-    </div>
-
-    <!-- Large Media Modal -->
-    <div class="modal" id="playerModal">
-        <div class="modal-content">
-            <span class="close-btn" onclick="closeModal()">&times;</span>
-            <div class="modal-media" id="modalMedia"></div>
-            <div class="modal-details">
-                <h2 id="modalName">Player Name</h2>
-                <p id="modalPos">Position: -</p>
-                <p id="modalNum">Jersey: -</p>
-                <p id="modalBio">Bio: Player details go here.</p>
+    <!-- DETAILS MODAL -->
+    <div class="modal-overlay" id="modal" onclick="closeModal(event)">
+        <div class="modal-card" onclick="event.stopPropagation()">
+            <span class="close-btn" onclick="closeModalDirect('modal')">&times;</span>
+            <div class="modal-left">
+                <img id="mPhoto" class="modal-photo" src="" alt="Photo">
+            </div>
+            <div class="modal-right">
+                <h3 id="mName">নাম</h3>
+                <p id="mPos" style="color:var(--accent-blue); font-size: 1rem; font-weight:bold;">পজিশন / রোল</p>
+                <div class="info-box">
+                    <div>⚽ মোট গোল সংখ্যা: <span id="mGoals">0</span>টি</div>
+                    <div>🎯 মোট অ্যাসিস্ট সংখ্যা: <span id="mAssists">0</span>টি</div>
+                    <div>📞 মোবাইল: <span id="mPhone">-</span></div>
+                    <div>🏠 ঠিকানা: <span id="mAddress">-</span></div>
+                    <div>🎂 বয়স: <span id="mAge">-</span> বছর</div>
+                </div>
+                <div style="display:flex; justify-content: flex-start; gap: 8px; flex-wrap: wrap;">
+                    <button class="nav-btn" id="mSwapPitchBtn" style="padding: 6px 14px; background:#27ae60; color:#fff; border:none;">🔄 জায়গা অদল-বদল</button>
+                    <button class="nav-btn" id="mEditBtn" style="padding: 6px 14px;">✏️ Edit</button>
+                    <button class="admin-btn-submit" id="mDeleteBtn" style="padding: 6px 14px; margin:0; background:var(--admin-red);">❌ Delete</button>
+                </div>
             </div>
         </div>
     </div>
+
+    <!-- EDIT MODAL -->
+    <div class="modal-overlay" id="editModal" onclick="closeModal(event)">
+        <div class="edit-modal-card" onclick="event.stopPropagation()">
+            <span class="close-btn" onclick="closeModalDirect('editModal')">&times;</span>
+            <h3 style="color:var(--gold); margin-bottom:15px;">তথ্য ও গোল সম্পাদনা (Edit)</h3>
+            
+            <form class="admin-form-group" id="editForm" onsubmit="saveEditPerson(event)">
+                <input type="hidden" id="editId">
+                <input type="hidden" id="editCategory">
+                <input type="hidden" id="existingPhoto">
+
+                <label>নাম:</label>
+                <input type="text" id="eName" required>
+                
+                <label>বয়স:</label>
+                <input type="number" id="eAge" required>
+                
+                <label>মোবাইল:</label>
+                <input type="tel" id="ePhone" required>
+                
+                <label>ঠিকানা:</label>
+                <input type="text" id="eAddress" required>
+
+                <label>নতুন ছবি (পরিবর্তন করতে চাইলে):</label>
+                <input type="file" id="ePhoto" accept="image/*">
+
+                <div id="ePlayerFields" class="admin-form-group">
+                    <label>জার্সি নম্বর:</label>
+                    <input type="number" id="eJersey">
+                    <label>পজিশন:</label>
+                    <select id="ePos">
+                        <option value="GK">GK (গোলকিপার)</option>
+                        <option value="DF">DF (ডিফেন্ডার)</option>
+                        <option value="MF">MF (মিডফিল্ডার)</option>
+                        <option value="FW">FW (ফরওয়ার্ড)</option>
+                    </select>
+                    
+                    <div style="background: rgba(243, 156, 18, 0.1); padding: 10px; border-radius: 8px; border: 1px solid var(--gold); margin-top: 5px;">
+                        <label style="color:var(--gold-bright);">⚽ নতুন গোল সংখ্যা যোগ করুন (+):</label>
+                        <input type="number" id="eAddGoals" placeholder="কতটি গোল যোগ করবেন?" value="0" min="0">
+
+                        <label style="color:#2ecc71; margin-top:8px;">🎯 নতুন অ্যাসিস্ট সংখ্যা যোগ করুন (+):</label>
+                        <input type="number" id="eAddAssists" placeholder="কতটি অ্যাসিস্ট যোগ করবেন?" value="0" min="0">
+                        
+                        <label style="margin-top:8px;">কার পাস থেকে গোলটি হয়েছে? (ঐচ্ছিক):</label>
+                        <select id="eAssistProvider">
+                            <option value="">-- অ্যাসিস্ট প্রদানকারী সিলেক্ট করুন --</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="eStaffFields" class="admin-form-group" style="display: none;">
+                    <label>রোল:</label>
+                    <select id="eRole">
+                        <option value="হেড কোচ">👔 হেড কোচ</option>
+                        <option value="অ্যাসিস্ট্যান্ট কোচ">📋 অ্যাসিস্ট্যান্ট কোচ</option>
+                        <option value="টিম ফিজিও">🏥 টিম ফিজিও</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="admin-btn-submit" style="background:var(--gold); color:#000;">আপডেট সেভ করুন</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 
     <script>
-        // Player Data List
-        let players = [
-            { name: "Striker 1", pos: "Forward", num: 11, media: "https://via.placeholder.com/500x300/e63946/ffffff?text=Striker+1+Photo", isVideo: false },
-            { name: "Striker 2", pos: "Forward", num: 9, media: "https://via.placeholder.com/500x300/e63946/ffffff?text=Striker+2+Photo", isVideo: false },
-            { name: "Midfielder 1", pos: "Midfield", num: 8, media: "https://via.placeholder.com/500x300/457b9d/ffffff?text=Midfielder+1", isVideo: false },
-            { name: "Midfielder 2", pos: "Midfield", num: 10, media: "https://via.placeholder.com/500x300/457b9d/ffffff?text=Midfielder+2", isVideo: false },
-            { name: "Midfielder 3", pos: "Midfield", num: 7, media: "https://via.placeholder.com/500x300/457b9d/ffffff?text=Midfielder+3", isVideo: false },
-            { name: "Defender 1", pos: "Defender", num: 3, media: "https://via.placeholder.com/500x300/2a9d8f/ffffff?text=Defender+1", isVideo: false },
-            { name: "Defender 2", pos: "Defender", num: 4, media: "https://via.placeholder.com/500x300/2a9d8f/ffffff?text=Defender+2", isVideo: false },
-            { name: "Defender 3", pos: "Defender", num: 5, media: "https://via.placeholder.com/500x300/2a9d8f/ffffff?text=Defender+3", isVideo: false },
-            { name: "Defender 4", pos: "Defender", num: 2, media: "https://via.placeholder.com/500x300/2a9d8f/ffffff?text=Defender+4", isVideo: false },
-            { name: "Goalkeeper", pos: "Goalkeeper", num: 1, media: "https://via.placeholder.com/500x300/f1c40f/000000?text=Goalkeeper", isVideo: false }
-        ];
+        const firebaseConfig = {
+            databaseURL: "https://incepta-football-team-default-rtdb.firebaseio.com"
+        };
 
-        // Populate Swap Dropdowns
-        function populateDropdowns() {
-            let p1 = document.getElementById("player1");
-            let p2 = document.getElementById("player2");
-            p1.innerHTML = ""; p2.innerHTML = "";
-            players.forEach((p, index) => {
-                p1.innerHTML += `<option value="${index}">${p.name} (${p.num})</option>`;
-                p2.innerHTML += `<option value="${index}">${p.name} (${p.num})</option>`;
-            });
-        }
-        populateDropdowns();
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
 
-        // Swap Logic
-        function swapPlayers() {
-            let idx1 = document.getElementById("player1").value;
-            let idx2 = document.getElementById("player2").value;
-            if (idx1 === idx2) return alert("দুইটি ভিন্ন প্লেয়ার বেছে নাও!");
+        const defaultAvatar = "https://cdn-icons-png.flaticon.com/512/847/847969.png";
+        let currentAdminPass = "1234"; 
+        let draggedPlayerId = null;
 
-            let temp = players[idx1];
-            players[idx1] = players[idx2];
-            players[idx2] = temp;
+        db.ref('adminPassword').on('value', (snapshot) => {
+            if(snapshot.exists()) {
+                currentAdminPass = snapshot.val();
+            }
+        });
 
-            updateGroundUI();
-            populateDropdowns();
-        }
+        const formations = {
+            "433": [
+                { pos: "GK", top: 88, left: 50 },
+                { pos: "DF", top: 73, left: 15 }, { pos: "DF", top: 76, left: 38 }, { pos: "DF", top: 76, left: 62 }, { pos: "DF", top: 73, left: 85 },
+                { pos: "MF", top: 52, left: 50 }, { pos: "MF", top: 48, left: 28 }, { pos: "MF", top: 48, left: 72 },
+                { pos: "FW", top: 22, left: 18 }, { pos: "FW", top: 16, left: 50 }, { pos: "FW", top: 22, left: 82 }
+            ],
+            "442": [
+                { pos: "GK", top: 88, left: 50 },
+                { pos: "DF", top: 73, left: 15 }, { pos: "DF", top: 76, left: 38 }, { pos: "DF", top: 76, left: 62 }, { pos: "DF", top: 73, left: 85 },
+                { pos: "MF", top: 48, left: 15 }, { pos: "MF", top: 52, left: 38 }, { pos: "MF", top: 52, left: 62 }, { pos: "MF", top: 48, left: 85 },
+                { pos: "FW", top: 20, left: 38 }, { pos: "FW", top: 20, left: 62 }
+            ],
+            "352": [
+                { pos: "GK", top: 88, left: 50 },
+                { pos: "DF", top: 76, left: 25 }, { pos: "DF", top: 78, left: 50 }, { pos: "DF", top: 76, left: 75 },
+                { pos: "MF", top: 48, left: 12 }, { pos: "MF", top: 52, left: 32 }, { pos: "MF", top: 55, left: 50 }, { pos: "MF", top: 52, left: 68 }, { pos: "MF", top: 48, left: 88 },
+                { pos: "FW", top: 20, left: 38 }, { pos: "FW", top: 20, left: 62 }
+            ]
+        };
 
-        // Update UI On Swap
-        function updateGroundUI() {
-            let playerDivs = document.querySelectorAll(".player");
-            players.forEach((p, i) => {
-                playerDivs[i].querySelector(".jersey").innerText = p.num;
-                playerDivs[i].querySelector(".name-tag").innerText = p.name;
-            });
+        let currentFormation = "433";
+        let globalPlayers = [];
+
+        /* DRAG AND DROP HANDLERS WITH PASSWORD PROTECTED SWAP */
+        function handleDragStart(e, id) {
+            draggedPlayerId = id;
+            e.dataTransfer.setData("text/plain", id);
         }
 
-        // Show Big Modal Popup
-        function showDetails(index) {
-            let p = players[index];
-            document.getElementById("modalName").innerText = p.name;
-            document.getElementById("modalPos").innerText = "Position: " + p.pos;
-            document.getElementById("modalNum").innerText = "Jersey No: " + p.num;
+        function allowDrop(e) { e.preventDefault(); }
 
-            let mediaDiv = document.getElementById("modalMedia");
-            if(p.isVideo) {
-                mediaDiv.innerHTML = `<video controls autoplay><source src="${p.media}" type="video/mp4"></video>`;
-            } else {
-                mediaDiv.innerHTML = `<img src="${p.media}" alt="${p.name}">`;
+        function handleDropOnPitch(e) {
+            e.preventDefault();
+            if(!draggedPlayerId) return;
+            const p = globalPlayers.find(x => x.id === draggedPlayerId);
+            if(p && p.isBench) {
+                if(checkAdminAccess()) {
+                    db.ref('players/' + draggedPlayerId).update({ isBench: false });
+                }
+            }
+            draggedPlayerId = null;
+        }
+
+        function handleDropOnBench(e) {
+            e.preventDefault();
+            if(!draggedPlayerId) return;
+            const p = globalPlayers.find(x => x.id === draggedPlayerId);
+            if(p && !p.isBench) {
+                if(checkAdminAccess()) {
+                    db.ref('players/' + draggedPlayerId).update({ isBench: true });
+                }
+            }
+            draggedPlayerId = null;
+        }
+
+        /* MOBILE TAP-TO-SWAP (BENCH <-> STARTER) */
+        function swapBenchWithStarter(benchPlayerId) {
+            if (!checkAdminAccess()) return;
+
+            const starters = globalPlayers.filter(p => !p.isBench);
+            if (starters.length === 0) {
+                db.ref('players/' + benchPlayerId).update({ isBench: false });
+                alert("✅ প্লেয়ার মাঠে নামানো হয়েছে!");
+                return;
             }
 
-            document.getElementById("playerModal").style.display = "flex";
+            let optionsText = "মাঠের কার সাথে পরিবর্তন করতে চান? (সংখ্যা লিখুন):\n\n";
+            starters.forEach((p, idx) => {
+                optionsText += `${idx + 1}. #${p.jersey} ${p.name} (${p.pos})\n`;
+            });
+
+            const choice = prompt(optionsText);
+            if (choice) {
+                const selectedIndex = parseInt(choice) - 1;
+                if (!isNaN(selectedIndex) && starters[selectedIndex]) {
+                    const starterToSubOut = starters[selectedIndex];
+
+                    db.ref('players/' + benchPlayerId).update({ isBench: false });
+                    db.ref('players/' + starterToSubOut.id).update({ isBench: true })
+                      .then(() => alert("🔄 প্লেয়ার পরিবর্তন সফল হয়েছে!"));
+                } else {
+                    alert("❌ সঠিক নম্বর বেছে নিন।");
+                }
+            }
         }
 
-        // Close Modal
-        function closeModal() {
-            document.getElementById("playerModal").style.display = "none";
-            document.getElementById("modalMedia").innerHTML = ""; // Stop video playback on close
+        /* SWAP PLAYERS DIRECTLY ON PITCH (ANY POSITION OR SIDE) */
+        function swapPitchPositions(player1Id) {
+            if (!checkAdminAccess()) return;
+
+            const starters = globalPlayers.filter(p => !p.isBench && p.id !== player1Id);
+            const p1 = globalPlayers.find(p => p.id === player1Id);
+
+            if (starters.length === 0) {
+                alert("মাঠে পরিবর্তন করার মতো অন্য কোনো প্লেয়ার নেই!");
+                return;
+            }
+
+            let optionsText = `মাঠে ${p1.name} (#${p1.jersey}) এর সাথে কার জায়গা পরিবর্তন করবেন? (সংখ্যা লিখুন):\n\n`;
+            starters.forEach((p, idx) => {
+                optionsText += `${idx + 1}. #${p.jersey} ${p.name} (${p.pos})\n`;
+            });
+
+            const choice = prompt(optionsText);
+            if (choice) {
+                const selectedIndex = parseInt(choice) - 1;
+                if (!isNaN(selectedIndex) && starters[selectedIndex]) {
+                    const p2 = starters[selectedIndex];
+
+                    const p1Data = {
+                        name: p1.name, jersey: p1.jersey, photo: p1.photo, 
+                        goals: p1.goals || 0, assists: p1.assists || 0, 
+                        phone: p1.phone, address: p1.address, age: p1.age
+                    };
+
+                    const p2Data = {
+                        name: p2.name, jersey: p2.jersey, photo: p2.photo, 
+                        goals: p2.goals || 0, assists: p2.assists || 0, 
+                        phone: p2.phone, address: p2.address, age: p2.age
+                    };
+
+                    db.ref('players/' + p1.id).update(p2Data);
+                    db.ref('players/' + p2.id).update(p1Data)
+                      .then(() => {
+                          alert(`🔄 ${p1.name} এবং ${p2.name}-এর জায়গা অদল-বদল করা হয়েছে!`);
+                          closeModalDirect('modal');
+                      });
+                } else {
+                    alert("❌ সঠিক নম্বর বেছে নিন।");
+                }
+            }
         }
+
+        function checkAdminAccess() {
+            const pass = prompt("🔒 নিরাপত্তা পাসওয়ার্ডটি লিখুন:");
+            if(pass === currentAdminPass) {
+                return true;
+            } else {
+                alert("❌ ভুল পাসওয়ার্ড! এক্সেস নামঞ্জুর করা হলো।");
+                return false;
+            }
+        }
+
+        function openAdminTab() {
+            if(checkAdminAccess()) {
+                switchTab('admin');
+            }
+        }
+
+        function switchTab(tab) {
+            document.getElementById('pitchTab').style.display = 'none';
+            document.getElementById('listTab').style.display = 'none';
+            document.getElementById('addTab').style.display = 'none';
+            document.getElementById('adminTab').style.display = 'none';
+
+            document.getElementById('viewPitchBtn').classList.remove('active');
+            document.getElementById('viewListBtn').classList.remove('active');
+            document.getElementById('viewAddBtn').classList.remove('active');
+            document.getElementById('viewAdminBtn').classList.remove('active');
+
+            if(tab === 'pitch') {
+                document.getElementById('pitchTab').style.display = 'flex';
+                document.getElementById('viewPitchBtn').classList.add('active');
+            } else if(tab === 'list') {
+                document.getElementById('listTab').style.display = 'flex';
+                document.getElementById('viewListBtn').classList.add('active');
+            } else if(tab === 'add') {
+                document.getElementById('addTab').style.display = 'flex';
+                document.getElementById('viewAddBtn').classList.add('active');
+            } else if(tab === 'admin') {
+                document.getElementById('adminTab').style.display = 'flex';
+                document.getElementById('viewAdminBtn').classList.add('active');
+            }
+        }
+
+        function changeAdminPassword(e) {
+            e.preventDefault();
+            const newPass = document.getElementById('newAdminPass').value;
+            if(newPass.trim().length < 4) {
+                alert("পাসওয়ার্ড অন্তত ৪ অক্ষরের হতে হবে!");
+                return;
+            }
+            db.ref('adminPassword').set(newPass).then(() => {
+                alert("🔑 পাসওয়ার্ড সফলভাবে পরিবর্তন করা হয়েছে!");
+                document.getElementById('newAdminPass').value = '';
+            });
+        }
+
+        function toggleCategoryFields() {
+            const category = document.getElementById('pCategory').value;
+            if(category === 'player') {
+                document.getElementById('playerFields').style.display = 'flex';
+                document.getElementById('staffFields').style.display = 'none';
+            } else {
+                document.getElementById('playerFields').style.display = 'none';
+                document.getElementById('staffFields').style.display = 'flex';
+            }
+        }
+
+        function getBase64(file) {
+            return new Promise((resolve, reject) => {
+                if(!file) resolve('');
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = error => reject(error);
+            });
+        }
+
+        async function addNewPersonPublic(e) {
+            e.preventDefault();
+            const category = document.getElementById('pCategory').value;
+            const photoFile = document.getElementById('pPhoto').files[0];
+            const photoBase64 = await getBase64(photoFile);
+
+            const newPerson = {
+                name: document.getElementById('pName').value,
+                age: document.getElementById('pAge').value,
+                phone: document.getElementById('pPhone').value,
+                address: document.getElementById('pAddress').value,
+                photo: photoBase64 || defaultAvatar,
+                category: category,
+                createdAt: Date.now()
+            };
+
+            if(category === 'player') {
+                newPerson.jersey = document.getElementById('pJersey').value || '00';
+                newPerson.pos = document.getElementById('pPos').value;
+                newPerson.goals = 0;
+                newPerson.assists = 0;
+                newPerson.isBench = false;
+
+                db.ref('players').push(newPerson);
+            } else {
+                newPerson.role = document.getElementById('pRole').value;
+                db.ref('coaches').push(newPerson);
+            }
+
+            alert("✅ আপনার তথ্য সফলভাবে যুক্ত করা হয়েছে!");
+            document.getElementById('publicPersonForm').reset();
+            toggleCategoryFields();
+            switchTab('pitch');
+        }
+
+        db.ref('players').on('value', (snapshot) => {
+            const data = snapshot.val();
+            globalPlayers = [];
+            if(data) {
+                Object.keys(data).forEach(key => {
+                    globalPlayers.push({ id: key, ...data[key] });
+                });
+            }
+            
+            const { starting11, bench } = getSmartPitchLayout(globalPlayers);
+
+            renderField(starting11);
+            renderBench(bench);
+            renderFullPlayerList(globalPlayers);
+            populateAssistDropdown(globalPlayers);
+        });
+
+        db.ref('coaches').on('value', (snapshot) => {
+            const data = snapshot.val();
+            const coaches = [];
+            if(data) {
+                Object.keys(data).forEach(key => {
+                    coaches.push({ id: key, ...data[key] });
+                });
+            }
+            renderCoaches(coaches);
+        });
+
+        function getSmartPitchLayout(playersList) {
+            const layoutSlots = formations[currentFormation];
+            const starting11 = new Array(layoutSlots.length).fill(null);
+            
+            const startingPlayers = playersList.filter(p => !p.isBench);
+            const bench = playersList.filter(p => p.isBench);
+
+            const grouped = { GK: [], DF: [], MF: [], FW: [] };
+            startingPlayers.forEach(p => {
+                const pos = p.pos || 'MF';
+                if(grouped[pos]) grouped[pos].push(p);
+                else grouped['MF'].push(p);
+            });
+
+            layoutSlots.forEach((slot, idx) => {
+                const targetPos = slot.pos;
+                if (grouped[targetPos] && grouped[targetPos].length > 0) {
+                    starting11[idx] = { player: grouped[targetPos].shift(), slot: slot };
+                }
+            });
+
+            Object.keys(grouped).forEach(pos => {
+                bench.push(...grouped[pos]);
+            });
+
+            return { starting11: starting11.filter(item => item !== null), bench: bench };
+        }
+
+        function renderField(starting11) {
+            const pitch = document.getElementById('pitch');
+            document.querySelectorAll('.player-node').forEach(n => n.remove());
+
+            starting11.forEach((item) => {
+                const player = item.player;
+                const slot = item.slot;
+
+                const node = document.createElement('div');
+                node.className = 'player-node';
+                node.style.top = slot.top + '%';
+                node.style.left = slot.left + '%';
+                node.draggable = true;
+
+                node.ondragstart = (e) => handleDragStart(e, player.id);
+                node.onclick = () => showModal(player);
+
+                node.innerHTML = `
+                    <div style="position:relative;">
+                        <img src="${player.photo || defaultAvatar}" class="avatar-node">
+                        <div class="jersey-badge">${player.jersey || '0'}</div>
+                    </div>
+                    <div class="name-tag">${player.name} (${player.pos || 'N/A'})</div>
+                `;
+                pitch.appendChild(node);
+            });
+        }
+
+        function renderBench(benchPlayers) {
+            const benchList = document.getElementById('benchList');
+            benchList.innerHTML = '';
+            if(benchPlayers.length === 0) {
+                benchList.innerHTML = '<p style="font-size:0.85rem; color:#888;">বেঞ্চে কোনো অতিরিক্ত প্লেয়ার নেই</p>';
+                return;
+            }
+            benchPlayers.forEach((player) => {
+                const card = document.createElement('div');
+                card.className = 'bench-card';
+                card.draggable = true;
+                card.ondragstart = (e) => handleDragStart(e, player.id);
+
+                card.innerHTML = `
+                    <div style="cursor:pointer; display:flex; align-items:center; gap:8px;" onclick='showModal(${JSON.stringify(player)})'>
+                        <img src="${player.photo || defaultAvatar}" style="width:30px; height:30px; border-radius:50%; object-fit:cover;">
+                        <div><b>#${player.jersey} ${player.name}</b> (${player.pos})</div>
+                    </div>
+                    <div style="display:flex; gap:4px; align-items:center;">
+                        <button class="action-icon-btn" style="background:#27ae60;" onclick="swapBenchWithStarter('${player.id}')" title="মাঠে নামান">🔄 বদল</button>
+                        <button class="action-icon-btn" onclick='protectedEditModal(${JSON.stringify(player)})'>✏️</button>
+                        <button class="action-icon-btn" onclick="protectedDeletePerson('${player.id}', 'player')">❌</button>
+                    </div>
+                `;
+                benchList.appendChild(card);
+            });
+        }
+
+        function renderCoaches(coaches) {
+            const coachList = document.getElementById('coachList');
+            coachList.innerHTML = '';
+            coaches.forEach((coach) => {
+                const card = document.createElement('div');
+                card.className = 'coach-card';
+                card.innerHTML = `
+                    <div style="cursor:pointer; display:flex; align-items:center; gap:8px;" onclick='showModal(${JSON.stringify(coach)})'>
+                        <img src="${coach.photo || defaultAvatar}" style="width:30px; height:30px; border-radius:50%; object-fit:cover;">
+                        <div>
+                            <b>${coach.name}</b> <br>
+                            <span style="color:var(--gold-bright); font-size:0.8rem;">${coach.role}</span>
+                        </div>
+                    </div>
+                    <div>
+                        <button class="action-icon-btn" onclick='protectedEditModal(${JSON.stringify(coach)})'>✏️</button>
+                        <button class="action-icon-btn" onclick="protectedDeletePerson('${coach.id}', 'coach')">❌</button>
+                    </div>
+                `;
+                coachList.appendChild(card);
+            });
+        }
+
+        function renderFullPlayerList(players) {
+            const grid = document.getElementById('fullPlayerGrid');
+            grid.innerHTML = '';
+            if(players.length === 0) {
+                grid.innerHTML = '<p style="text-align:center; width:100%; color:#aaa;">কোন প্লেয়ার পাওয়া যায়নি।</p>';
+                return;
+            }
+
+            players.forEach(player => {
+                const card = document.createElement('div');
+                card.className = 'player-full-card';
+                card.innerHTML = `
+                    <img src="${player.photo || defaultAvatar}" class="card-photo">
+                    <div class="player-details-text">
+                        <h4>#${player.jersey || '00'} ${player.name}</h4>
+                        <div style="color: var(--accent-blue);">পজিশন: ${player.pos || 'N/A'} | বয়স: ${player.age || '-'} বছর</div>
+                        
+                        <div class="stats-container">
+                            <span class="stat-badge goal-badge">⚽ গোল সংখ্যা: ${player.goals || 0}</span>
+                            <span class="stat-badge assist-badge">🎯 অ্যাসিস্ট সংখ্যা: ${player.assists || 0}</span>
+                        </div>
+                        
+                        <div>📞 ${player.phone || '-'}</div>
+                    </div>
+                    <div style="display:flex; flex-direction:column; gap:5px;">
+                        <button class="action-icon-btn" onclick='protectedEditModal(${JSON.stringify(player)})'>✏️</button>
+                        <button class="action-icon-btn" onclick="protectedDeletePerson('${player.id}', 'player')">❌</button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function populateAssistDropdown(players) {
+            const select = document.getElementById('eAssistProvider');
+            select.innerHTML = '<option value="">-- কার পাস থেকে এই গোল হয়েছিল? (ঐচ্ছিক) --</option>';
+            players.forEach(p => {
+                const opt = document.createElement('option');
+                opt.value = p.id;
+                opt.innerText = `#${p.jersey} ${p.name} (${p.pos})`;
+                select.appendChild(opt);
+            });
+        }
+
+        function changeFormation() {
+            currentFormation = document.getElementById('formationSelect').value;
+            const { starting11 } = getSmartPitchLayout(globalPlayers);
+            renderField(starting11);
+        }
+
+        function showModal(person) {
+            document.getElementById('mPhoto').src = person.photo || defaultAvatar;
+            document.getElementById('mName').innerText = person.name;
+            document.getElementById('mPos').innerText = person.pos ? "পজিশন: " + person.pos : "রোল: " + person.role;
+            document.getElementById('mGoals').innerText = person.goals || 0;
+            document.getElementById('mAssists').innerText = person.assists || 0;
+            document.getElementById('mPhone').innerText = person.phone;
+            document.getElementById('mAddress').innerText = person.address;
+            document.getElementById('mAge').innerText = person.age;
+
+            const swapPitchBtn = document.getElementById('mSwapPitchBtn');
+            if (!person.isBench && person.pos) {
+                swapPitchBtn.style.display = 'inline-block';
+                swapPitchBtn.innerText = '🔄 জায়গা অদল-বদল';
+                swapPitchBtn.onclick = () => swapPitchPositions(person.id);
+            } else {
+                swapPitchBtn.style.display = 'none';
+            }
+
+            document.getElementById('mEditBtn').onclick = () => { closeModalDirect('modal'); protectedEditModal(person); };
+            document.getElementById('mDeleteBtn').onclick = () => { closeModalDirect('modal'); protectedDeletePerson(person.id, person.category || (person.pos ? 'player' : 'coach')); };
+
+            document.getElementById('modal').classList.add('active');
+        }
+
+        function protectedEditModal(person) {
+            if(checkAdminAccess()) {
+                openEditModal(person);
+            }
+        }
+
+        function protectedDeletePerson(id, category) {
+            if(checkAdminAccess()) {
+                deletePerson(id, category);
+            }
+        }
+
+        function openEditModal(person) {
+            const category = person.category || (person.pos ? 'player' : 'coach');
+            
+            document.getElementById('editId').value = person.id;
+            document.getElementById('editCategory').value = category;
+            document.getElementById('existingPhoto').value = person.photo || '';
+            document.getElementById('eName').value = person.name;
+            document.getElementById('eAge').value = person.age;
+            document.getElementById('ePhone').value = person.phone;
+            document.getElementById('eAddress').value = person.address;
+
+            if(category === 'player') {
+                document.getElementById('ePlayerFields').style.display = 'flex';
+                document.getElementById('eStaffFields').style.display = 'none';
+                document.getElementById('eJersey').value = person.jersey || '';
+                document.getElementById('ePos').value = person.pos || 'GK';
+                document.getElementById('eAddGoals').value = 0;
+                document.getElementById('eAddAssists').value = 0;
+                
+                document.getElementById('eAddGoals').setAttribute('data-current-goals', person.goals || 0);
+                document.getElementById('eAddAssists').setAttribute('data-current-assists', person.assists || 0);
+            } else {
+                document.getElementById('ePlayerFields').style.display = 'none';
+                document.getElementById('eStaffFields').style.display = 'flex';
+                document.getElementById('eRole').value = person.role || 'হেড কোচ';
+            }
+
+            document.getElementById('editModal').classList.add('active');
+        }
+
+        async function saveEditPerson(e) {
+            e.preventDefault();
+            const id = document.getElementById('editId').value;
+            const category = document.getElementById('editCategory').value;
+            const photoFile = document.getElementById('ePhoto').files[0];
+            
+            let photoUrl = document.getElementById('existingPhoto').value;
+            if(photoFile) {
+                photoUrl = await getBase64(photoFile);
+            }
+
+            const updatedData = {
+                name: document.getElementById('eName').value,
+                age: document.getElementById('eAge').value,
+                phone: document.getElementById('ePhone').value,
+                address: document.getElementById('eAddress').value,
+                photo: photoUrl,
+                category: category
+            };
+
+            if(category === 'player') {
+                updatedData.jersey = document.getElementById('eJersey').value || '00';
+                updatedData.pos = document.getElementById('ePos').value;
+                
+                const currentGoals = parseInt(document.getElementById('eAddGoals').getAttribute('data-current-goals')) || 0;
+                const newAddedGoals = parseInt(document.getElementById('eAddGoals').value) || 0;
+                updatedData.goals = currentGoals + newAddedGoals;
+
+                const currentAssists = parseInt(document.getElementById('eAddAssists').getAttribute('data-current-assists')) || 0;
+                const newAddedAssists = parseInt(document.getElementById('eAddAssists').value) || 0;
+                updatedData.assists = currentAssists + newAddedAssists;
+
+                const assistProviderId = document.getElementById('eAssistProvider').value;
+                if (assistProviderId && assistProviderId !== id) {
+                    const provider = globalPlayers.find(p => p.id === assistProviderId);
+                    if (provider) {
+                        db.ref('players/' + assistProviderId).update({
+                            assists: (provider.assists || 0) + (newAddedGoals > 0 ? newAddedGoals : 1)
+                        });
+                    }
+                }
+
+                db.ref('players/' + id).update(updatedData);
+            } else {
+                updatedData.role = document.getElementById('eRole').value;
+                db.ref('coaches/' + id).update(updatedData);
+            }
+
+            alert("তথ্য সফলভাবে আপডেট হয়েছে!");
+            closeModalDirect('editModal');
+        }
+
+        function deletePerson(id, category) {
+            if(confirm("আপনি কি নিশ্চিত যে এটি মুছে ফেলতে চান?")) {
+                const path = category === 'player' ? 'players/' : 'coaches/';
+                db.ref(path + id).remove()
+                    .then(() => alert("মুছে ফেলা হয়েছে!"))
+                    .catch((err) => alert("সমস্যা হয়েছে: " + err.message));
+            }
+        }
+
+        function closeModal(e) { if(e.target.classList.contains('modal-overlay')) e.target.classList.remove('active'); }
+        function closeModalDirect(modalId) { document.getElementById(modalId).classList.remove('active'); }
     </script>
 </body>
 </html>
